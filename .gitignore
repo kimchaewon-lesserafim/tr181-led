@@ -1,0 +1,4 @@
+.vscode/*
+output/*
+**/run_test
+**/core

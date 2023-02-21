@@ -1,0 +1,11 @@
+Source: tr181-led
+Section: devel
+Priority: optional
+Maintainer: Softathome <support.opensource@softathome.com>
+
+Package: tr181-led
+Architecture: amd64
+Depends: ${shlibs:Depends}
+Description: TR-181 compatible LED manager
+
+ 

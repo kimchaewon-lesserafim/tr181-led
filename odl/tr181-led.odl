@@ -1,0 +1,31 @@
+%config {
+    name = "tr181-led";
+
+    dm-events-before-start = false;
+
+    definition_file = "${name}_definition.odl";
+    defaults_file = "${name}_defaults.odl";
+
+    sahtrace = {
+        type = "syslog",
+        level = 200
+    };
+
+    trace-zones = {
+        "led" = 200
+    };
+
+}
+
+#include "mod_sahtrace.odl";
+
+import "${name}.so" as "${name}";
+import "mod-dmext.so";
+
+
+include "${definition_file}";
+include "${defaults_file}";
+
+%define {
+    entry-point tr181-led.led_main;
+}
