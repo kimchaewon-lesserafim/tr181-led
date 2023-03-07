@@ -131,6 +131,9 @@
             * @version 1.0
             */
             object CycleElement[] {
+                on action add-inst call add_ordered_instance;
+                on action destroy call remove_ordered_instance;
+
                 /**
                 * The number of entries in the CycleElement table. 
                 *
@@ -173,7 +176,9 @@
                 *
                 * @version 1.0
                 */
-                uint32 Order;
+                uint32 Order {
+                on action validate call check_order_range;
+                }
                 /**
                 * The color being displayed by the LED RGB hexadecimal notation (e.g., FF0088).
                 * Note: If the parameter is set to an unsupported color the CPE MUST NOT infer a different color.
@@ -201,7 +206,17 @@
                 */
                 uint32 FadeInterval;
             }
-
+            object ULED[] {
+                string LEDReference {
+                    on action validate call check_is_object_ref;
+                    on action write call set_object_ref;
+                    on action destroy call destroy_object_ref;
+                }
+                string SupportedColor {
+                    on action validate call matches_regexp "[0-9A-F]{6}";
+                }
+                on action any call follow_reference "LEDReference";
+            }
             /**
             * This object describes the status of the current cycle element for this LED.
             *
@@ -227,4 +242,27 @@
             }
         }
     }   
+}
+
+%populate {
+    on event "dm:object-changed" call order_changed
+        filter 'path matches "LEDs\.LED\.[0-9]+\.CycleElement\.[0-9]+\.$" &&
+                contains("parameters.Order")';
+                
+    on event "dm:object-changed" call cycle_element_changed
+        filter 'path matches "LEDs\.LED\.[0-9]+\.CycleElement\.[0-9]+\.$"';
+    
+    on event "dm:instance-added" call cycle_element_added
+        filter 'path matches "LEDs\.LED\.[0-9]+\.CycleElement\.$"';
+
+    on event "dm:instance-removed" call cycle_element_removed
+        filter 'path matches "LEDs\.LED\.[0-9]+\.CycleElement\.$"';
+
+    on event "dm:object-changed" call led_start_cycle
+        filter 'path matches "LEDs\.LED\.[0-9]+\.$" &&
+                parameters.CyclePeriodRepetitions.from == 0';
+
+    on event "dm:object-changed" call led_stop_cycle
+        filter 'path matches "LEDs\.LED\.[0-9]+\.$" &&
+                parameters.CyclePeriodRepetitions.to == 0'; 
 }

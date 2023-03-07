@@ -69,6 +69,10 @@ extern "C"
 #endif
 
 #include <string.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/stat.h>
+
 
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
@@ -79,16 +83,38 @@ extern "C"
 
 #include <debug/sahtrace.h>
 
-#define ME "led"
-
 // entry point function
 int _led_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
-
 //misc datamodel utility functions
 amxd_dm_t* get_dm(void);
 amxo_parser_t* get_parser(void);
 amxc_var_t* get_config(void);
 amxd_object_t* get_object(const char* path);
+char* get_default_path(void);
+//event handlers
+void _led_app_start(const char* const sig_name,
+                    const amxc_var_t* const data,
+                    void* const priv);
+
+void _led_start_cycle(const char* const event_name,
+                      const amxc_var_t* const event_data,
+                      void* const priv);
+
+void _led_stop_cycle(const char* const event_name,
+                     const amxc_var_t* const event_data,
+                     void* const priv);
+
+void _cycle_element_changed(const char* const event_name,
+                            const amxc_var_t* const event_data,
+                            void* const priv);
+
+void _cycle_element_added(const char* const event_name,
+                          const amxc_var_t* const event_data,
+                          void* const priv);
+
+void _cycle_element_removed(const char* const event_name,
+                            const amxc_var_t* const event_data,
+                            void* const priv);
 
 #ifdef __cplusplus
 }

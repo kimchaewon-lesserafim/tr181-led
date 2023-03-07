@@ -1,0 +1,97 @@
+%populate {
+    object LEDs.LED {
+        instance add(0,"led_front") {
+            parameter Name = "led_front";
+            parameter Status = "InUse";
+            parameter Reason = "Main status led";
+            parameter CyclePeriodRepetitions = -1;
+            parameter Location = "Front";
+            parameter RelativeXPosition = 0;
+            parameter RelativeYPosition = 0;
+        }
+        instance add(0,"led_orange_orange") {
+            parameter Name = "led_orange";
+            parameter Status = "InUse";
+            parameter Reason = "Main status led Orange";
+            parameter CyclePeriodRepetitions = 15;
+            parameter Location = "Front";
+            parameter RelativeXPosition = 0;
+            parameter RelativeYPosition = 0;
+            parameter SupportedColor = "FFA600";
+        }
+        instance add(0,"led_orange_white") {
+            parameter Name = "led_white";
+            parameter Status = "InUse";
+            parameter Reason = "Main status led White";
+            parameter CyclePeriodRepetitions = 150;
+            parameter Location = "Front";
+            parameter RelativeXPosition = 0;
+            parameter RelativeYPosition = 0;
+            parameter SupportedColor = "FFFFFF";
+        }
+    }
+    object LEDs.LED.led_front.CycleElement {
+        instance add("blink_up") {
+            parameter Enable = false;
+            parameter Color = "FFA600";
+            parameter Duration = 9000;
+            parameter FadeInterval = 0;
+        }
+        instance add("blink_down") {
+            parameter Enable = false;
+            parameter Color = "FFFFFF";
+            parameter Duration = 2000;
+            parameter FadeInterval = 0;
+        }
+        instance add("blink_up_quick") {
+            parameter Enable = false;
+            parameter Color = "FFA600";
+            parameter Duration = 2000;
+            parameter FadeInterval = 0;
+        }
+        instance add("blink_down_quick") {
+            parameter Enable = false;
+            parameter Color = "FFFFFF";
+            parameter Duration = 2000;
+            parameter FadeInterval = 0;
+        }
+        instance add("blink_up_quick2") {
+            parameter Enable = false;
+            parameter Color = "FFA600";
+            parameter Duration = 2000;
+            parameter FadeInterval = 0;
+        }
+        instance add("blink_down_quick2") {
+            parameter Enable = false;
+            parameter Color = "FFFFFF";
+            parameter Duration = 2000;
+            parameter FadeInterval = 0;
+        }
+    } 
+
+    object LEDs.LED.led_front.ULED {
+        instance add(){
+            parameter LEDReference="LEDs.LED.led_orange_orange";
+            parameter Name = "led_orange";
+            parameter Status = "InUse";
+            parameter Reason = "Main status led Orange";
+            parameter CyclePeriodRepetitions = 15;
+            parameter Location = "Front";
+            parameter RelativeXPosition = 0;
+            parameter RelativeYPosition = 0;
+            parameter SupportedColor = "FFA600";
+        }
+        instance add() {
+            parameter LEDReference="LEDs.LED.led_orange_white";
+            parameter Name = "led_white";
+            parameter Status = "InUse";
+            parameter Reason = "Main status led White";
+            parameter CyclePeriodRepetitions = 150;
+            parameter Location = "Front";
+            parameter RelativeXPosition = 0;
+            parameter RelativeYPosition = 0;
+            parameter SupportedColor = "FFFFFF";
+        }
+    } 
+}
+

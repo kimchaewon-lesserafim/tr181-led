@@ -61,12 +61,12 @@
 ****************************************************************************/
 
 #include "dm_led.h"
-
-
+#include "led.h"
 
 typedef struct {
     amxd_dm_t* dm;
     amxo_parser_t* parser;
+    char* default_led_path;
 } app_t;
 
 static app_t app;
@@ -89,32 +89,242 @@ amxd_object_t* get_object(const char* path) {
 
     when_str_empty(path, exit);
     object = amxd_dm_findf(get_dm(), "%s", path);
-
 exit:
     return object;
+}
+
+char* get_default_path(void) {
+    return app.default_led_path;
+}
+
+void led_device_clean(amxc_llist_it_t* it) {
+    led_device_t* uled = NULL;
+
+    if(it != NULL) {
+        uled = amxc_container_of(it, led_device_t, ll_it);
+        amxc_llist_it_take(it);
+        free(uled);
+        uled = NULL;
+    }
+}
+
+void element_clean(amxc_llist_it_t* it) {
+    cycle_element_t* cycle_info = NULL;
+
+    if(it != NULL) {
+        cycle_info = amxc_container_of(it, cycle_element_t, ll_it);
+        amxc_llist_it_take(it);
+        free(cycle_info->obj_path);
+        free(cycle_info);
+        cycle_info = NULL;
+    }
+}
+
+static int deinit_led(amxd_object_t* led_instance) {
+    int retval = 1;
+    led_instance_t* led_info = NULL;
+
+    when_null(led_instance, exit);
+    led_info = led_instance->priv;
+    if(led_info != NULL) {
+        amxp_timer_delete(&led_info->cycle_timer);
+        led_set_brightness(led_info, 0);
+        amxc_llist_delete(&led_info->llist_led_device, led_device_clean);
+        amxc_llist_delete(&led_info->llist_cycle_period, element_clean);
+        free(led_info);
+        led_info = NULL;
+        retval = 0;
+    }
+exit:
+    return retval;
+}
+
+int led_deinit_all(void) {
+    int retval = 0;
+    SAH_TRACEZ_INFO(ME, "Stopping LED devices");
+    amxd_object_for_each(instance, it, get_object(LED_TR181_PATH)) {
+        retval |= deinit_led(amxc_llist_it_get_data(it, amxd_object_t, it));
+    }
+    return retval;
+}
+
+static int take_led(amxd_object_t* uled_instance) {
+    int retval = 1;
+    led_instance_t* uled_info = NULL;
+
+    when_failed(led_init(uled_instance), exit);
+    uled_info = uled_instance->priv;
+    when_null(uled_info, exit);
+    when_true(uled_info->controlled, exit);
+    uled_info->controlled = true;
+    retval = 0;
+exit:
+    return retval;
+}
+
+static amxc_llist_t* get_devices_led(amxd_object_t* led_instance) {
+    led_instance_t* uled_info = NULL;
+
+    if(led_init(led_instance) == 0) {
+        uled_info = led_instance->priv;
+        return uled_info->llist_led_device;
+    }
+    return NULL;
+}
+
+static led_device_t* get_device_info(const char* device_name, const char* colorhex) {
+    led_device_t* uled_device_info = NULL;
+
+    when_false(led_device_exists(device_name), exit);
+
+    uled_device_info = calloc(1, sizeof(led_device_t));
+    when_null(uled_device_info, exit);
+
+    uled_device_info->sysfs_name = device_name;
+    hex_to_rgb(colorhex, &(uled_device_info->color));
+    uled_device_info->max_brightness = led_max_brightness(device_name);
+    uled_device_info->has_fade = led_init_fade_mode(device_name);
+exit:
+    return uled_device_info;
+}
+
+static int init_uled(led_instance_t* parent_led_info, amxd_object_t* uled_instance) {
+    int retval = 1;
+    led_device_t* uled_device_info = NULL;
+    amxc_llist_t* list_devices_uled = NULL;
+    amxd_object_t* ref_led_instance = get_object(GET_CHAR(amxd_object_get_param_value(uled_instance, "LEDReference"), NULL));
+
+    when_null(ref_led_instance, exit);
+    when_failed(take_led(ref_led_instance), exit);
+
+    list_devices_uled = get_devices_led(ref_led_instance);
+
+    if((list_devices_uled != NULL) && (amxc_llist_size(list_devices_uled) != 0)) {
+        retval = amxc_llist_move(parent_led_info->llist_led_device, list_devices_uled);
+    } else {
+        uled_device_info = get_device_info(GET_CHAR(amxd_object_get_param_value(ref_led_instance, "Name"), NULL),
+                                           GET_CHAR(amxd_object_get_param_value(uled_instance, "SupportedColor"), NULL));
+        when_null(uled_device_info, exit);
+        retval = amxc_llist_append(parent_led_info->llist_led_device, &(uled_device_info->ll_it));
+    }
+exit:
+    return retval;
+}
+
+static int init_uleds(amxd_object_t* led_instance) {
+    amxd_object_t* uled_instance = NULL;
+    led_instance_t* led_info = NULL;
+    amxd_object_t* uleds = NULL;
+    int retval = 0;
+
+    fail_when_null(led_instance);
+    fail_when_null(led_instance->priv);
+
+    led_info = led_instance->priv;
+    uleds = amxd_object_get_child(led_instance, "ULED");
+    amxd_object_for_each(instance, it, uleds) {
+        uled_instance = amxc_llist_it_get_data(it, amxd_object_t, it);
+        retval |= init_uled(led_info, uled_instance);
+    }
+    return retval;
+}
+
+static int init_cycle_elements(amxd_object_t* led_instance) {
+    amxd_object_t* celement_instance = NULL;
+    amxd_object_t* celements = NULL;
+    cycle_element_t* celem_info = NULL;
+    led_instance_t* priv_data = NULL;
+    int retval = 1;
+
+    when_null(led_instance, exit);
+    celements = amxd_object_get_child(led_instance, "CycleElement");
+    priv_data = led_instance->priv;
+    when_null(celements, exit);
+    when_null(priv_data, exit);
+
+    amxd_object_for_each(instance, it, celements) {
+        celement_instance = amxc_container_of(it, amxd_object_t, it);
+        when_null(celement_instance, exit);
+        celem_info = calloc(1, sizeof(cycle_element_t));
+        when_null(celem_info, exit);
+        element_init_info(celem_info, celement_instance);
+        if(amxc_llist_set_at(priv_data->llist_cycle_period,
+                             amxd_object_get_uint32_t(celement_instance, "Order", NULL) - 1,
+                             &celem_info->ll_it)) {
+            element_clean(&celem_info->ll_it);
+            goto exit;
+        }
+    }
+    retval = 0;
+exit:
+    return retval;
+}
+
+int led_init(amxd_object_t* led_instance) {
+    led_instance_t* priv_data = NULL;
+    int retval = 1;
+
+    if(led_instance->priv == NULL) {
+        priv_data = calloc(1, sizeof(led_instance_t));
+        when_null(priv_data, exit);
+        led_instance->priv = priv_data;
+
+        amxc_llist_new(&priv_data->llist_led_device);
+        when_failed(init_uleds(led_instance), exit);
+
+        amxc_llist_new(&priv_data->llist_cycle_period);
+        when_failed(init_cycle_elements(led_instance), exit);
+
+        when_failed(amxp_timer_new(&(priv_data->cycle_timer), element_start_next, led_instance), exit);
+        retval = amxp_timer_start(priv_data->cycle_timer, 0);
+    } else {
+        priv_data = led_instance->priv;
+        retval = priv_data->llist_cycle_period == NULL;
+    }
+
+exit:
+    return retval;
+}
+
+int led_init_all(void) {
+    int retval = 0;
+
+    SAH_TRACEZ_INFO(ME, "Initializing LED devices");
+    amxd_object_for_each(instance, it, get_object(LED_TR181_PATH)) {
+        retval |= led_init(amxc_llist_it_get_data(it, amxd_object_t, it));
+    }
+    return retval;
 }
 
 static int init(amxd_dm_t* dm, amxo_parser_t* parser) {
     app.dm = dm;
     app.parser = parser;
+    amxc_var_t* sysfs_path = amxo_parser_get_config(parser, "led_devices_path");
+    app.default_led_path = amxc_var_dyncast(cstring_t, sysfs_path);
     return 0;
 }
 
 static int cleanup(void) {
+    int retval = led_deinit_all();
+    amxo_parser_clean(app.parser);
+    amxd_dm_clean(app.dm);
+    free(app.default_led_path);
+    app.default_led_path = NULL;
     app.dm = NULL;
     app.parser = NULL;
-    return 0;
+    return retval;
 }
 
 int _led_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
     int retval = 0;
+
     switch(reason) {
     case AMXO_START:
-        SAH_TRACEZ_NOTICE(ME, "entrypoint - start");
+        SAH_TRACEZ_NOTICE(ME, "Starting tr181-led plugin");
         retval = init(dm, parser);
         break;
     case AMXO_STOP:
-        SAH_TRACEZ_NOTICE(ME, "entrypoint - stop");
+        SAH_TRACEZ_NOTICE(ME, "Stopping tr181-led plugin");
         retval = cleanup();
         break;
     }
