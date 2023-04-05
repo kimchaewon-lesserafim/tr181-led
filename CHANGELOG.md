@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.1 - 2023-04-05(11:06:37 +0000)
+
+### Fixes
+
+- [TR181-LED] plugin crashes when current cycle element is deleted
+
 ## Release v0.2.0 - 2023-03-07(10:01:05 +0000)
 
 ### New
