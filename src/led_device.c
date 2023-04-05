@@ -131,6 +131,7 @@ exit:
 bool led_init_fade_mode(const char* device_name) {
     bool retval = led_sysfs_write(device_name, "trigger", "timer");
     retval &= led_sysfs_write(device_name, "mode", "fade");
+    led_sysfs_write(device_name, "trigger", "none");
     return retval;
 }
 

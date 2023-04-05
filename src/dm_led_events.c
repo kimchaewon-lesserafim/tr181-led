@@ -166,6 +166,11 @@ void _cycle_element_removed(UNUSED const char* const event_name,
 
     amxc_var_t* params = GET_ARG(event_data, "parameters");
     amxc_llist_it_t* element_it = amxc_llist_get_at(led_info->llist_cycle_period, GET_UINT32(params, "Order") - 1);
+    if(element_it == led_info->current_element) {
+        amxp_timer_stop(led_info->cycle_timer);
+        led_info->current_element = NULL;
+        amxp_timer_start(led_info->cycle_timer, 0);
+    }
     if(element_it != NULL) {
         element_clean(element_it);
     }
