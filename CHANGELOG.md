@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.0 - 2023-06-08(06:39:04 +0000)
+
+### New
+
+- [TR181-LED] Add init script
+
 ## Release v0.2.1 - 2023-04-05(11:06:37 +0000)
 
 ### Fixes
