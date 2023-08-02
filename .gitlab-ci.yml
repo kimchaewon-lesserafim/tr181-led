@@ -1,9 +1,0 @@
-variables:
-  PC_PACKAGE_DEPS: libamxc libamxp libamxd libamxo # These dependencies are needed for creating debian packages.
-  PC_RUN_TEST: "on"
-  PC_DOC_CHECK: "on"
-  PC_CHECK_SAHOSS: "off"
-  BUILD_TARGET: tr181-led
-
-include:
-  - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/main/ambiorix-default-pipeline.yml'
