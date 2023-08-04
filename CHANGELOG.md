@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.2 - 2023-08-04(11:25:44 +0000)
+
+### Changes
+
+- Move defaults to board-configurator
+
 ## Release v0.3.1 - 2023-08-02(11:42:38 +0000)
 
 ### Other
