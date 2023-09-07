@@ -1,6 +1,6 @@
 Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: tr181-led
-Source: https://gitlab.com/https://gitlab.softathome.com/ext_prpl/components/plugins/tr181-led
+Source: https://gitlab.com/https://gitlab.softathome.com/ext_prpl/components/tr181-led
 
 Files: *
 Copyright: 2023 SoftAtHome
