@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.4 - 2023-09-15(06:57:10 +0000)
+
+### Other
+
+- - [ACL] Admin cannot access to LEDs.
+
 ## Release v0.3.3 - 2023-09-07(15:42:29 +0000)
 
 ### Other
