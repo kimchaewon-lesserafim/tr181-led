@@ -1,0 +1,6 @@
+{
+    "Device.LEDs.FSM.": {
+        "Order": 2,
+        "Param": "r--n"
+    }
+}
