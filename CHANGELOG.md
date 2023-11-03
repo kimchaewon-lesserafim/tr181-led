@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.0 - 2023-11-03(12:01:46 +0000)
+
+### New
+
+- - Support configuration of LED brightness
+
 ## Release v0.3.6 - 2023-10-13(13:48:55 +0000)
 
 ### Changes
