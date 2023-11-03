@@ -112,22 +112,6 @@ static bool led_sysfs_write_uint32(const char* led_name, const char* led_attribu
     return led_sysfs_write(led_name, led_attribute_name, buff);
 }
 
-bool led_set_brightness(led_instance_t* led_info, uint8_t brightness) {
-    bool retval = false;
-    led_device_t* device_info = NULL;
-
-    when_null(led_info, exit);
-    retval = true;
-    amxc_llist_for_each(it, led_info->llist_led_device) {
-        device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
-        retval &= led_sysfs_write_uint32(device_info->sysfs_name,
-                                         SYSFS_LED_BRIGHTNESS,
-                                         (brightness * device_info->max_brightness) / UCHAR_MAX);
-    }
-exit:
-    return retval;
-}
-
 bool led_init_fade_mode(const char* device_name) {
     bool retval = led_sysfs_write(device_name, "trigger", "timer");
     retval &= led_sysfs_write(device_name, "mode", "fade");
@@ -169,25 +153,68 @@ exit:
     return retval;
 }
 
+static bool led_is_brightness_applied(led_instance_t* led_info) {
+    bool uniform_brightness = true;
+    led_device_t* device_info = NULL;
+
+    if(amxc_llist_size(led_info->llist_led_device) > 1) {
+        amxc_llist_it_t* first = amxc_llist_get_first(led_info->llist_led_device);
+        device_info = amxc_llist_it_get_data(first, led_device_t, ll_it);
+        uint32_t ref_val = led_brightness(device_info->sysfs_name, false);
+
+        amxc_llist_for_each(it, led_info->llist_led_device) {
+            device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
+            if(led_brightness(device_info->sysfs_name, false) != ref_val) {
+                uniform_brightness = false;
+                break;
+            }
+        }
+    }
+
+    return uniform_brightness;
+}
+
+bool led_set_brightness(led_instance_t* led_info, int32_t brightness_info, bool force) {
+    bool retval = false;
+    led_device_t* device_info = NULL;
+
+    when_null(led_info, exit);
+    retval = true;
+    if((force == false) &&
+       ((brightness_info < 0) || (led_is_brightness_applied(led_info) == false))) {
+        goto exit;
+    }
+    amxc_llist_for_each(it, led_info->llist_led_device) {
+        device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
+        if(device_info->max_brightness >= 0) {
+            retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_BRIGHTNESS,
+                                             device_info->max_brightness < brightness_info ? device_info->max_brightness : brightness_info);
+        }
+    }
+exit:
+    return retval;
+}
+
 bool led_set_element(led_instance_t* led_info, cycle_element_t* cycle_info) {
     bool retval = led_set_fade(led_info, cycle_info->fade_interval_ms);
     retval &= led_set_color(led_info, cycle_info->color);
+    retval &= led_set_brightness(led_info, cycle_info->brightness, false);
     led_info->current_element = &cycle_info->ll_it;
     return retval;
 }
 
-uint32_t led_max_brightness(const char* device_name) {
+uint32_t led_brightness(const char* device_name, bool max) {
     uint32_t retval = 0;
     char path[MAX_LEN_PATH] = {0};
     char buff[MAX_LEN_BUFFER] = {0};
 
-    snprintf(path, sizeof(path), "%s/%s/%s", get_default_path(), device_name, SYSFS_LED_MAXBRIGHTNESS);
+    snprintf(path, sizeof(path), "%s/%s/%s", get_default_path(), device_name, max == true ? SYSFS_LED_MAXBRIGHTNESS : SYSFS_LED_BRIGHTNESS);
     int fd = open(path, O_RDONLY);
     if((fd < 0) || (read(fd, buff, MAX_LEN_BUFFER) <= 0)) {
         SAH_TRACEZ_ERROR(ME, "Failed to read %s. Error message: %s", path, strerror(errno));
     } else if(sscanf(buff, "%" SCNu32, &retval) <= 0) {
         retval = 1;
-        SAH_TRACEZ_ERROR(ME, "Failed to get max brightness information for [%s], setting value to %u.", device_name, retval);
+        SAH_TRACEZ_ERROR(ME, "Failed to get %s brightness information for [%s], setting value to %u.", max == true ? "max" : "", device_name, retval);
     }
     close(fd);
 

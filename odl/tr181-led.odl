@@ -4,6 +4,7 @@
     name = "tr181-led";
     definition_file = "${name}_definition.odl";
     led_devices_path = "/sys/class/leds";
+    prefix_ = "X_PRPL-COM_";
 
     odl = {
         dm-save = false,

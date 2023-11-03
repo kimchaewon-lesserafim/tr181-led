@@ -128,7 +128,10 @@ exit:
 
 void element_init_info(cycle_element_t* cycle_info, amxd_object_t* celement_instance) {
     amxc_var_t params;
+    amxc_string_t path;
+    amxc_string_init(&path, 0);
     amxc_var_init(&params);
+    amxc_string_setf(&path, "%sBrightness", get_prefix());
 
     when_null(cycle_info, exit);
     when_null(celement_instance, exit);
@@ -139,8 +142,10 @@ void element_init_info(cycle_element_t* cycle_info, amxd_object_t* celement_inst
     cycle_info->enabled = GET_BOOL(&params, "Enable");
     cycle_info->obj_path = amxd_object_get_path(celement_instance, AMXD_OBJECT_INDEXED);
     hex_to_rgb(GET_CHAR(&params, "Color"), &cycle_info->color);
+    cycle_info->brightness = GET_INT32(&params, amxc_string_get(&path, 0));
     celement_instance->priv = cycle_info;
 exit:
+    amxc_string_clean(&path);
     amxc_var_clean(&params);
 }
 
@@ -172,7 +177,7 @@ void element_start_next(amxp_timer_t* timer, void* priv) {
         amxp_timer_start(timer, next_element->duration_ms);
     } else {
         SAH_TRACEZ_NOTICE(ME, "LED device in invalide state, stopping Cycle period");
-        led_set_brightness(led_info, 0);
+        led_set_brightness(led_info, 0, true);
         amxp_timer_stop(timer);
     }
 exit:

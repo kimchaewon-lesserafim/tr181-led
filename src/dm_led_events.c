@@ -63,7 +63,6 @@
 #include "led.h"
 #include "dm_led.h"
 
-
 void _led_start_cycle(UNUSED const char* const event_name,
                       const amxc_var_t* const event_data,
                       UNUSED void* const priv) {
@@ -88,7 +87,7 @@ void _led_stop_cycle(UNUSED const char* const event_name,
     if(priv_data->cycle_timer != NULL) {
         amxp_timer_stop(priv_data->cycle_timer);
     }
-    led_set_brightness(priv_data, 0);
+    led_set_brightness(priv_data, 0, true);
 }
 
 void _led_app_start(UNUSED const char* const sig_name,
@@ -96,6 +95,23 @@ void _led_app_start(UNUSED const char* const sig_name,
                     UNUSED void* const priv) {
     SAH_TRACEZ_INFO(ME, "TR181-LED pluging starting");
     led_init_all();
+}
+
+static void cycle_element_change_brightness(cycle_element_t* celem_info, amxc_var_t* var, const amxc_var_t* const event_data) {
+    int32_t new_brightness = GET_INT32(var, "to");
+
+    if(celem_info->brightness != new_brightness) {
+        amxd_object_t* led_instance = amxd_object_get_parent(amxd_object_get_parent(get_object(GET_CHAR(event_data, "path"))));
+        led_instance_t* info_led = led_instance->priv;
+
+        celem_info->brightness = new_brightness;
+        if((info_led == NULL) || (info_led->current_element == NULL)) {
+            return;
+        }
+        if(&celem_info->ll_it == info_led->current_element) {
+            led_set_brightness(info_led, new_brightness, false);
+        }
+    }
 }
 
 void _cycle_element_changed(UNUSED const char* const event_name,
@@ -106,6 +122,8 @@ void _cycle_element_changed(UNUSED const char* const event_name,
     amxc_llist_t* llist_cycle_period = NULL;
     amxc_var_t* params = GET_ARG(event_data, "parameters");
     amxc_var_t* var = NULL;
+    amxc_string_t path;
+    amxc_string_init(&path, 0);
 
     when_null(celem_info, exit);
 
@@ -126,6 +144,11 @@ void _cycle_element_changed(UNUSED const char* const event_name,
     if(var != NULL) {
         hex_to_rgb(GET_CHAR(var, "to"), &celem_info->color);
     }
+    amxc_string_setf(&path, "%sBrightness", get_prefix());
+    var = GET_ARG(params, amxc_string_get(&path, 0));
+    if(var != NULL) {
+        cycle_element_change_brightness(celem_info, var, event_data);
+    }
     var = GET_ARG(params, "Order");
     if(var != NULL) {
         amxc_llist_it_take(&celem_info->ll_it);
@@ -134,6 +157,7 @@ void _cycle_element_changed(UNUSED const char* const event_name,
                           &celem_info->ll_it);
     }
 exit:
+    amxc_string_clean(&path);
     return;
 }
 

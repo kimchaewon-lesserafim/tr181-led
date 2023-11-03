@@ -120,13 +120,14 @@ typedef struct {
 typedef struct {
     amxc_llist_it_t ll_it;
     rgb_t color;
-    uint32_t max_brightness;
+    int32_t max_brightness;
     const char* sysfs_name;
     bool has_fade;
 } led_device_t;
 
 typedef struct {
     rgb_t color;
+    int32_t brightness;
     uint32_t duration_ms;
     uint32_t fade_interval_ms;
     bool enabled;
@@ -140,11 +141,11 @@ void element_start_next(amxp_timer_t* timer, void* priv);
 void element_init_info(cycle_element_t* cycle_info, amxd_object_t* celement_instance);
 int led_init_all(void);
 //LED device access
-uint32_t led_max_brightness(const char* device_name);
+uint32_t led_brightness(const char* device_name, bool max);
 bool led_device_exists(const char* device_name);
 int led_init(amxd_object_t* led_instance);
 bool led_set_element(led_instance_t* led_info, cycle_element_t* cycle_info);
-bool led_set_brightness(led_instance_t* led_info, uint8_t brightness);
+bool led_set_brightness(led_instance_t* led_info, int32_t brightness, bool force);
 bool led_set_fade(led_instance_t* led_info, uint32_t fade_ms);
 bool led_set_color(led_instance_t* led_info, rgb_t color_info);
 bool led_init_fade_mode(const char* device_name);

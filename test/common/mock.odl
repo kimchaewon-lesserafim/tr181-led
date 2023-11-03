@@ -11,7 +11,7 @@
         "../../odl/",
         "."
     ];
-
+    prefix_ = "X_PRPL-COM_";
 }
 
 %define{
@@ -43,6 +43,10 @@
             %read-only uint32 RelativeXPosition;
 
             %read-only uint32 RelativeYPosition;
+
+            int32 X_PRPL-COM_MaxBrightness {
+                default 255;
+            }
             
             string SupportedColor {
                     on action validate call matches_regexp "[0-9A-F]{6}";
@@ -62,6 +66,9 @@
                 string Color {
                     on action validate call matches_regexp "[0-9A-F]{6}";
                 }
+		int32 X_PRPL-COM_Brightness {
+		    default -1;
+		}
                 uint32 Duration;
                 uint32 FadeInterval;
             }
@@ -84,6 +91,9 @@
                 }
 
                 on action any call follow_reference "CycleElementReference";
+                %read-only int32 X_PRPL-COM_MaxBrightness {
+                    default -1;
+                }
             }
         }
     }   

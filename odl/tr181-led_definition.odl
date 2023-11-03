@@ -115,6 +115,15 @@
             */
             %read-only uint32 RelativeYPosition;
             /**
+            * The maximum brightness value that can be set for this led,
+            * initialized with the value of max_brightness in the sysfs
+            *
+            * @version 1.0
+            */
+            %read-only int32 '${prefix_}MaxBrightness' {
+                default -1;
+            }
+            /**
             * Each instance of this object describes the LED characteristics for a portion of the LED cycle period.
             *
             * The pattern of lighting for the LED corresponding to this table (i.e., the LED cycle period) is defined
@@ -187,6 +196,15 @@
                 */
                 string Color {
                     on action validate call matches_regexp "[0-9A-F]{6}";
+                }
+                /**
+                * The brightness being set to the LEDs, or -1 if not changed
+                * Note: If MaxBrightness < 0 for a LED, its brightness is not changed
+                *
+                * @version 1.0
+                */
+                int32 '${prefix_}Brightness' {
+                    default -1;
                 }
                 /**
                 * The duration, in milliseconds, for this element of the cycle period.

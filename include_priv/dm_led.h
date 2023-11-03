@@ -88,6 +88,7 @@ int _led_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser);
 //misc datamodel utility functions
 amxd_dm_t* get_dm(void);
 amxo_parser_t* get_parser(void);
+const char* get_prefix(void);
 amxc_var_t* get_config(void);
 amxd_object_t* get_object(const char* path);
 char* get_default_path(void);

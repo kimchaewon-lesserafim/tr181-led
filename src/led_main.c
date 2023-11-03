@@ -97,6 +97,11 @@ char* get_default_path(void) {
     return app.default_led_path;
 }
 
+const char* get_prefix(void) {
+    amxc_var_t* setting = amxo_parser_get_config(get_parser(), "prefix_");
+    return amxc_var_constcast(cstring_t, setting);
+}
+
 void led_device_clean(amxc_llist_it_t* it) {
     led_device_t* uled = NULL;
 
@@ -128,7 +133,7 @@ static int deinit_led(amxd_object_t* led_instance) {
     led_info = led_instance->priv;
     if(led_info != NULL) {
         amxp_timer_delete(&led_info->cycle_timer);
-        led_set_brightness(led_info, 0);
+        led_set_brightness(led_info, 0, true);
         amxc_llist_delete(&led_info->llist_led_device, led_device_clean);
         amxc_llist_delete(&led_info->llist_cycle_period, element_clean);
         free(led_info);
@@ -182,10 +187,35 @@ static led_device_t* get_device_info(const char* device_name, const char* colorh
 
     uled_device_info->sysfs_name = device_name;
     hex_to_rgb(colorhex, &(uled_device_info->color));
-    uled_device_info->max_brightness = led_max_brightness(device_name);
+    uled_device_info->max_brightness = led_brightness(device_name, true);
     uled_device_info->has_fade = led_init_fade_mode(device_name);
 exit:
     return uled_device_info;
+}
+
+static void update_device_max_brightness(led_device_t* uled_device_info, amxd_object_t* ref_led_instance) {
+    amxc_string_t path;
+    amxd_status_t status = amxd_status_unknown_error;
+    int32_t current_val = -1;
+
+    amxc_string_init(&path, 0);
+    amxc_string_setf(&path, "%sMaxBrightness", get_prefix());
+    current_val = amxd_object_get_int32_t(ref_led_instance, amxc_string_get(&path, 0), &status);
+
+    if(status == amxd_status_ok) {
+        if(current_val < 0) {
+            amxc_var_t var_brightness;
+
+            amxc_var_init(&var_brightness);
+            amxc_var_set(int32_t, &var_brightness, uled_device_info->max_brightness);
+            amxd_object_set_param(ref_led_instance, amxc_string_get(&path, 0), &var_brightness);
+
+            amxc_var_clean(&var_brightness);
+        } else {
+            uled_device_info->max_brightness = current_val;
+        }
+    }
+    amxc_string_clean(&path);
 }
 
 static int init_uled(led_instance_t* parent_led_info, amxd_object_t* uled_instance) {
@@ -205,6 +235,7 @@ static int init_uled(led_instance_t* parent_led_info, amxd_object_t* uled_instan
         uled_device_info = get_device_info(GET_CHAR(amxd_object_get_param_value(ref_led_instance, "Name"), NULL),
                                            GET_CHAR(amxd_object_get_param_value(uled_instance, "SupportedColor"), NULL));
         when_null(uled_device_info, exit);
+        update_device_max_brightness(uled_device_info, ref_led_instance);
         retval = amxc_llist_append(parent_led_info->llist_led_device, &(uled_device_info->ll_it));
     }
 exit:

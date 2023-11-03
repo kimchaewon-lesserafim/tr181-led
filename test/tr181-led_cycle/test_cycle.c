@@ -112,6 +112,7 @@ int test_setup(UNUSED void** state) {
     assert_int_equal(amxo_resolver_ftab_add(&parser, "led_start_cycle", AMXO_FUNC(_led_start_cycle)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "led_stop_cycle", AMXO_FUNC(_led_stop_cycle)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "led_app_start", AMXO_FUNC(_led_app_start)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "get_prefix", AMXO_FUNC(get_prefix)), 0);
 
 
 
@@ -221,6 +222,7 @@ void test_cycle_change(UNUSED void** state) {
     amxd_trans_set_value(uint32_t, &trans, "FadeInterval", 2911);
     amxd_trans_set_value(bool, &trans, "Enable", false);
     amxd_trans_set_value(cstring_t, &trans, "Color", "0000FF");
+    amxd_trans_set_value(int32_t, &trans, "X_PRPL-COM_Brightness", 153);
     amxd_trans_set_value(int32_t, &trans, "Order", 2);
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     handle_events();
@@ -228,6 +230,7 @@ void test_cycle_change(UNUSED void** state) {
     assert_int_equal(em1_info->fade_interval_ms, 2911);
     assert_false(em1_info->enabled);
     assert_true(same_color(em1_info->color, rgb_blue));
+    assert_int_equal(em1_info->brightness, 153);
     assert_int_equal(amxc_llist_it_index_of(&em1_info->ll_it), 1);
     assert_int_equal(amxc_llist_it_index_of(&em2_info->ll_it), 0);
     amxd_trans_clean(&trans);

@@ -144,9 +144,12 @@ void test_led_device_exists(UNUSED void** state) {
 void test_set_brightness(UNUSED void** state) {
     amxd_object_t* led_instance = amxd_dm_findf(&dm, "LEDs.LED.led_front.");
     led_instance_t* led_info = led_instance->priv;
-    led_set_brightness(led_info, 123);
+    led_set_brightness(led_info, 123, true);
     assert_true(file_content_equals(led_param(orange, brightness), "123"));
     assert_true(file_content_equals(led_param(white, brightness), "123"));
+    led_set_brightness(led_info, 78, false);
+    assert_true(file_content_equals(led_param(orange, brightness), "78"));
+    assert_true(file_content_equals(led_param(white, brightness), "78"));
 }
 void test_set_fade(UNUSED void** state) {
     amxd_object_t* led_instance = amxd_dm_findf(&dm, "LEDs.LED.led_front.");
