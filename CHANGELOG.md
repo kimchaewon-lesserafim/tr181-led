@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.2 - 2023-11-10(09:50:30 +0000)
+
+### Other
+
+- - [ACL] Admin cannot access to LEDs. missing config in webui.json
+
 ## Release v0.4.1 - 2023-11-09(08:54:51 +0000)
 
 ### Fixes
