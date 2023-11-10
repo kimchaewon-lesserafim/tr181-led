@@ -278,7 +278,7 @@
 
     on event "dm:object-changed" call led_start_cycle
         filter 'path matches "LEDs\.LED\.[0-9]+\.$" &&
-                parameters.CyclePeriodRepetitions.from == 0';
+                parameters.CyclePeriodRepetitions.to != 0';
 
     on event "dm:object-changed" call led_stop_cycle
         filter 'path matches "LEDs\.LED\.[0-9]+\.$" &&

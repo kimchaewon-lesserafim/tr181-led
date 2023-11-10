@@ -73,7 +73,10 @@ void _led_start_cycle(UNUSED const char* const event_name,
     if(priv_data->cycle_timer != NULL) {
         SAH_TRACEZ_INFO(ME, "Starting LED cycle period");
         amxd_object_set_cstring_t(current_element, "CycleElementReference", "");
-        amxp_timer_start(priv_data->cycle_timer, 0);
+        if((amxp_timer_get_state(priv_data->cycle_timer) != amxp_timer_started)
+           && (amxp_timer_get_state(priv_data->cycle_timer) != amxp_timer_running)) {
+            amxp_timer_start(priv_data->cycle_timer, 0);
+        }
     }
 }
 
@@ -118,6 +121,8 @@ void _cycle_element_changed(UNUSED const char* const event_name,
                             const amxc_var_t* const event_data,
                             UNUSED void* const priv) {
     amxd_object_t* celement_instance = amxd_dm_signal_get_object(get_dm(), event_data);
+    amxd_object_t* led_instance = amxd_object_get_parent(amxd_object_get_parent(get_object(GET_CHAR(event_data, "path"))));
+    led_instance_t* info_led = led_instance->priv;
     cycle_element_t* celem_info = celement_instance->priv;
     amxc_llist_t* llist_cycle_period = NULL;
     amxc_var_t* params = GET_ARG(event_data, "parameters");
@@ -156,6 +161,9 @@ void _cycle_element_changed(UNUSED const char* const event_name,
                           GET_UINT32(var, "to") - 1,
                           &celem_info->ll_it);
     }
+    if((info_led != NULL) && (info_led->cycle_timer != NULL)) {
+        amxp_timer_start(info_led->cycle_timer, 0);
+    }
 exit:
     amxc_string_clean(&path);
     return;
@@ -177,6 +185,10 @@ void _cycle_element_added(UNUSED const char* const event_name,
                              amxd_object_get_uint32_t(celement_instance, "Order", NULL) - 1,
                              &celem_info->ll_it)) {
             element_clean(&celem_info->ll_it);
+        }
+        if((amxp_timer_get_state(info_led->cycle_timer) != amxp_timer_started)
+           && (amxp_timer_get_state(info_led->cycle_timer) != amxp_timer_running)) {
+            amxp_timer_start(info_led->cycle_timer, 0);
         }
     }
 }

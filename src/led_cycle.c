@@ -157,6 +157,15 @@ static void update_cycle_count(amxd_object_t* led_instance) {
     }
 }
 
+static void restart_timer_element(cycle_element_t* next_element, amxd_object_t* led_instance, bool multiple_cycle_elements, amxp_timer_t* timer) {
+    amxd_status_t status = amxd_status_unknown_error;
+    int32_t current_val = amxd_object_get_int32_t(led_instance, "CyclePeriodRepetitions", &status);
+
+    if(((status == amxd_status_ok) && (current_val > -1)) || (multiple_cycle_elements)) {
+        amxp_timer_start(timer, next_element->duration_ms);
+    }
+}
+
 void element_start_next(amxp_timer_t* timer, void* priv) {
     amxd_object_t* current_element_obj = NULL;
     cycle_element_t* next_element = NULL;
@@ -164,6 +173,7 @@ void element_start_next(amxp_timer_t* timer, void* priv) {
     led_instance_t* led_info = led_instance->priv;
 
     if(led_valid_state(led_instance)) {
+        cycle_element_t* current_element = led_info->current_element == NULL ? NULL : amxc_llist_it_get_data(led_info->current_element, cycle_element_t, ll_it);
         if(loop_next_element(led_info, &next_element) &&
            (led_info->current_element != NULL)) {
             update_cycle_count(led_instance);
@@ -174,7 +184,7 @@ void element_start_next(amxp_timer_t* timer, void* priv) {
         amxd_object_set_cstring_t(current_element_obj, "CycleElementReference", next_element->obj_path);
 
         led_set_element(led_info, next_element);
-        amxp_timer_start(timer, next_element->duration_ms);
+        restart_timer_element(next_element, led_instance, current_element != next_element, timer);
     } else {
         SAH_TRACEZ_NOTICE(ME, "LED device in invalide state, stopping Cycle period");
         led_set_brightness(led_info, 0, true);
