@@ -1,3 +1,9 @@
+tr181-led (0.4.3) unstable; urgency=medium
+
+  * - [tr181-led] Stop loop on CycleElements when Duration is not provided
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 14 Nov 2023 13:15:13 +0000
+
 tr181-led (0.4.2) unstable; urgency=medium
 
   * - [ACL] Admin cannot access to LEDs. missing config in webui.json
