@@ -1,3 +1,9 @@
+tr181-led (0.4.4) unstable; urgency=medium
+
+  * Issue: HOP-4983 - [tr181-led] Do not call cleaning functions for parser and dm
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 15 Nov 2023 16:18:30 +0000
+
 tr181-led (0.4.3) unstable; urgency=medium
 
   * Issue: HOP-4944 - [tr181-led] Stop loop on CycleElements when Duration is not provided

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.4 - 2023-11-15(16:18:30 +0000)
+
+### Fixes
+
+- - [tr181-led] Do not call cleaning functions for parser and dm
+
 ## Release v0.4.3 - 2023-11-14(13:15:12 +0000)
 
 ### Changes
