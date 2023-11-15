@@ -337,8 +337,6 @@ static int init(amxd_dm_t* dm, amxo_parser_t* parser) {
 
 static int cleanup(void) {
     int retval = led_deinit_all();
-    amxo_parser_clean(app.parser);
-    amxd_dm_clean(app.dm);
     free(app.default_led_path);
     app.default_led_path = NULL;
     app.dm = NULL;

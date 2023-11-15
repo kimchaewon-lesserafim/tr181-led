@@ -1,30 +1,30 @@
 tr181-led (0.4.3) unstable; urgency=medium
 
-  * - [tr181-led] Stop loop on CycleElements when Duration is not provided
+  * Issue: HOP-4944 - [tr181-led] Stop loop on CycleElements when Duration is not provided
 
  -- SAH bot <sahbot@softathome.com>  Tue, 14 Nov 2023 13:15:13 +0000
 
 tr181-led (0.4.2) unstable; urgency=medium
 
-  * - [ACL] Admin cannot access to LEDs. missing config in webui.json
+  * Issue: HOP-4167 - [ACL] Admin cannot access to LEDs. missing config in webui.json
 
  -- SAH bot <sahbot@softathome.com>  Fri, 10 Nov 2023 09:50:31 +0000
 
 tr181-led (0.4.1) unstable; urgency=medium
 
-  * - [ACL] Admin cannot access to LEDs. missing config in webui.json
+  * Issue: HOP-4167 - [ACL] Admin cannot access to LEDs. missing config in webui.json
 
  -- SAH bot <sahbot@softathome.com>  Thu, 09 Nov 2023 08:54:51 +0000
 
 tr181-led (0.4.0) unstable; urgency=medium
 
-  * - Support configuration of LED brightness
+  * Issue: HOP-4838 - Support configuration of LED brightness
 
  -- SAH bot <sahbot@softathome.com>  Fri, 03 Nov 2023 12:01:46 +0000
 
 tr181-led (0.3.6) unstable; urgency=medium
 
-  *  All applications using sahtrace logs should use default log levels
+  * Issue: HOP-4560  All applications using sahtrace logs should use default log levels
 
  -- SAH bot <sahbot@softathome.com>  Fri, 13 Oct 2023 13:48:56 +0000
 
@@ -36,7 +36,7 @@ tr181-led (0.3.5) unstable; urgency=medium
 
 tr181-led (0.3.4) unstable; urgency=medium
 
-  * - [ACL] Admin cannot access to LEDs.
+  * Issue: HOP-4167 - [ACL] Admin cannot access to LEDs.
 
  -- SAH bot <sahbot@softathome.com>  Fri, 15 Sep 2023 06:57:10 +0000
 
@@ -48,7 +48,7 @@ tr181-led (0.3.3) unstable; urgency=medium
 
 tr181-led (0.3.2) unstable; urgency=medium
 
-  * Move defaults to board-configurator
+  * Issue: HOP-4041 Move defaults to board-configurator
 
  -- SAH bot <sahbot@softathome.com>  Fri, 04 Aug 2023 11:25:44 +0000
 
@@ -60,25 +60,25 @@ tr181-led (0.3.1) unstable; urgency=medium
 
 tr181-led (0.3.0) unstable; urgency=medium
 
-  * [TR181-LED] Add init script
+  * Issue: HOP-3669 [TR181-LED] Add init script
 
  -- SAH bot <sahbot@softathome.com>  Thu, 08 Jun 2023 06:39:05 +0000
 
 tr181-led (0.2.1) unstable; urgency=medium
 
-  * [TR181-LED] plugin crashes when current cycle element is deleted
+  * Issue: HOP-3209 [TR181-LED] plugin crashes when current cycle element is deleted
 
  -- SAH bot <sahbot@softathome.com>  Wed, 05 Apr 2023 11:06:37 +0000
 
 tr181-led (0.2.0) unstable; urgency=medium
 
-  *  [LED Manager] Use standard TR-181 datamodel to drive LED
+  * Issue: HOP-2654  [LED Manager] Use standard TR-181 datamodel to drive LED
 
  -- SAH bot <sahbot@softathome.com>  Tue, 07 Mar 2023 10:01:05 +0000
 
 tr181-led (0.1.0) unstable; urgency=medium
 
-  * [LED] Implement TR-181 LED standard datamodel
+  * Issue: HOP-2652 [LED] Implement TR-181 LED standard datamodel
 
  -- SAH bot <sahbot@softathome.com>  Fri, 24 Feb 2023 14:07:28 +0000
 
