@@ -24,7 +24,8 @@ CFLAGS += -Werror -Wall -Wextra \
           -Wwrite-strings -Wredundant-decls \
           -Wmissing-declarations -Wno-attributes \
           -Wno-format-nonliteral \
-          -fPIC -g3 $(addprefix -I ,$(INCDIRS))
+          -fPIC -g3 $(addprefix -I ,$(INCDIRS)) \
+          -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL=500
 
 ifeq ($(CC_NAME),g++)
     CFLAGS += -std=c++2a
@@ -33,7 +34,7 @@ else
 endif
 
 LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC \
-           -lamxc -lamxp -lamxd -lamxo
+           -lamxc -lamxp -lamxd -lamxo -lsahtrace
 
 # targets
 all: $(TARGET_SO)
