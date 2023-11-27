@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.5 - 2023-11-27(10:45:00 +0000)
+
+### Fixes
+
+- [TR181 LED] Enable sahtrace
+
 ## Release v0.4.4 - 2023-11-15(16:18:30 +0000)
 
 ### Fixes

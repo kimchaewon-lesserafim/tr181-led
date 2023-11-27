@@ -1,3 +1,9 @@
+tr181-led (0.4.5) unstable; urgency=medium
+
+  * Issue: HOP-5137 [TR181 LED] Enable sahtrace
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 27 Nov 2023 10:45:01 +0000
+
 tr181-led (0.4.4) unstable; urgency=medium
 
   * Issue: HOP-4983 - [tr181-led] Do not call cleaning functions for parser and dm
