@@ -79,10 +79,12 @@ extern "C"
 #include <amxp/amxp.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
+#include <amxd/amxd_transaction.h>
 #include <amxo/amxo.h>
 #include <errno.h>
 
 #include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 
 #define ME "led"
 

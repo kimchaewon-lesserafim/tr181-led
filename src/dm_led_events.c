@@ -68,15 +68,25 @@ void _led_start_cycle(UNUSED const char* const event_name,
                       UNUSED void* const priv) {
     amxd_object_t* led_instance = amxd_dm_signal_get_object(get_dm(), event_data);
     amxd_object_t* current_element = amxd_object_get_child(led_instance, "CurrentCycleElement");
-    led_instance_t* priv_data = led_instance->priv;
+    led_instance_t* priv_data = (led_instance_t*) led_instance->priv;
 
     if(priv_data->cycle_timer != NULL) {
+        amxd_trans_t trans;
+
         SAH_TRACEZ_INFO(ME, "Starting LED cycle period");
-        amxd_object_set_cstring_t(current_element, "CycleElementReference", "");
+        amxd_trans_init(&trans);
+        amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+        amxd_trans_select_object(&trans, current_element);
+        amxd_trans_set_value(cstring_t, &trans, "CycleElementReference", "");
+        if(amxd_trans_apply(&trans, get_dm()) != amxd_status_ok) {
+            SAH_TRACEZ_ERROR(ME, "Failed to update CycleElementReference");
+        }
         if((amxp_timer_get_state(priv_data->cycle_timer) != amxp_timer_started)
            && (amxp_timer_get_state(priv_data->cycle_timer) != amxp_timer_running)) {
             amxp_timer_start(priv_data->cycle_timer, 0);
         }
+
+        amxd_trans_clean(&trans);
     }
 }
 
@@ -84,7 +94,7 @@ void _led_stop_cycle(UNUSED const char* const event_name,
                      const amxc_var_t* const event_data,
                      UNUSED void* const priv) {
     amxd_object_t* led_instance = amxd_dm_signal_get_object(get_dm(), event_data);
-    led_instance_t* priv_data = led_instance->priv;
+    led_instance_t* priv_data = (led_instance_t*) led_instance->priv;
 
     SAH_TRACEZ_INFO(ME, "Stopping LED cycle period");
     if(priv_data->cycle_timer != NULL) {
@@ -105,7 +115,7 @@ static void cycle_element_change_brightness(cycle_element_t* celem_info, amxc_va
 
     if(celem_info->brightness != new_brightness) {
         amxd_object_t* led_instance = amxd_object_get_parent(amxd_object_get_parent(get_object(GET_CHAR(event_data, "path"))));
-        led_instance_t* info_led = led_instance->priv;
+        led_instance_t* info_led = (led_instance_t*) led_instance->priv;
 
         celem_info->brightness = new_brightness;
         if((info_led == NULL) || (info_led->current_element == NULL)) {
@@ -122,8 +132,8 @@ void _cycle_element_changed(UNUSED const char* const event_name,
                             UNUSED void* const priv) {
     amxd_object_t* celement_instance = amxd_dm_signal_get_object(get_dm(), event_data);
     amxd_object_t* led_instance = amxd_object_get_parent(amxd_object_get_parent(get_object(GET_CHAR(event_data, "path"))));
-    led_instance_t* info_led = led_instance->priv;
-    cycle_element_t* celem_info = celement_instance->priv;
+    led_instance_t* info_led = (led_instance_t*) led_instance->priv;
+    cycle_element_t* celem_info = (cycle_element_t*) celement_instance->priv;
     amxc_llist_t* llist_cycle_period = NULL;
     amxc_var_t* params = GET_ARG(event_data, "parameters");
     amxc_var_t* var = NULL;
@@ -176,10 +186,10 @@ void _cycle_element_added(UNUSED const char* const event_name,
     amxd_object_t* celement_instance = amxd_object_get_instance(celements, NULL, GET_UINT32(event_data, "index"));
     amxd_object_t* led_instance = amxd_object_get_parent(get_object(GET_CHAR(event_data, "path")));
     cycle_element_t* celem_info = NULL;
-    led_instance_t* info_led = led_instance->priv;
+    led_instance_t* info_led = (led_instance_t*) led_instance->priv;
 
     if((info_led != NULL) && (info_led->llist_cycle_period != NULL)) {
-        celem_info = calloc(1, sizeof(cycle_element_t));
+        celem_info = (cycle_element_t*) calloc(1, sizeof(cycle_element_t));
         element_init_info(celem_info, celement_instance);
         if(amxc_llist_set_at(info_led->llist_cycle_period,
                              amxd_object_get_uint32_t(celement_instance, "Order", NULL) - 1,
@@ -198,7 +208,7 @@ void _cycle_element_removed(UNUSED const char* const event_name,
                             UNUSED void* const priv) {
     amxd_object_t* celements = amxd_dm_signal_get_object(get_dm(), event_data);
     amxd_object_t* led_instance = amxd_object_get_parent(celements);
-    led_instance_t* led_info = led_instance->priv;
+    led_instance_t* led_info = (led_instance_t*) led_instance->priv;
 
     amxc_var_t* params = GET_ARG(event_data, "parameters");
     amxc_llist_it_t* element_it = amxc_llist_get_at(led_info->llist_cycle_period, GET_UINT32(params, "Order") - 1);

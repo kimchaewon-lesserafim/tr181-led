@@ -197,24 +197,33 @@ static void update_device_max_brightness(led_device_t* uled_device_info, amxd_ob
     amxc_string_t path;
     amxd_status_t status = amxd_status_unknown_error;
     int32_t current_val = -1;
+    const char* path_str = NULL;
 
     amxc_string_init(&path, 0);
     amxc_string_setf(&path, "%sMaxBrightness", get_prefix());
-    current_val = amxd_object_get_int32_t(ref_led_instance, amxc_string_get(&path, 0), &status);
+    path_str = amxc_string_get(&path, 0);
 
-    if(status == amxd_status_ok) {
-        if(current_val < 0) {
-            amxc_var_t var_brightness;
+    current_val = amxd_object_get_int32_t(ref_led_instance, path_str, &status);
+    when_failed_trace(status, exit, ERROR, "Failed to get %s", path_str);
 
-            amxc_var_init(&var_brightness);
-            amxc_var_set(int32_t, &var_brightness, uled_device_info->max_brightness);
-            amxd_object_set_param(ref_led_instance, amxc_string_get(&path, 0), &var_brightness);
+    if(current_val < 0) {
+        amxd_trans_t trans;
 
-            amxc_var_clean(&var_brightness);
-        } else {
-            uled_device_info->max_brightness = current_val;
+        amxd_trans_init(&trans);
+
+        amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+        amxd_trans_select_object(&trans, ref_led_instance);
+        amxd_trans_set_value(int32_t, &trans, path_str, uled_device_info->max_brightness);
+        if(amxd_trans_apply(&trans, get_dm()) != amxd_status_ok) {
+            SAH_TRACEZ_ERROR(ME, "Failed to update %s", path_str);
         }
+
+        amxd_trans_clean(&trans);
+    } else {
+        uled_device_info->max_brightness = current_val;
     }
+
+exit:
     amxc_string_clean(&path);
 }
 
@@ -269,14 +278,14 @@ static int init_cycle_elements(amxd_object_t* led_instance) {
 
     when_null(led_instance, exit);
     celements = amxd_object_get_child(led_instance, "CycleElement");
-    priv_data = led_instance->priv;
+    priv_data = (led_instance_t*) led_instance->priv;
     when_null(celements, exit);
     when_null(priv_data, exit);
 
     amxd_object_for_each(instance, it, celements) {
         celement_instance = amxc_container_of(it, amxd_object_t, it);
         when_null(celement_instance, exit);
-        celem_info = calloc(1, sizeof(cycle_element_t));
+        celem_info = (cycle_element_t*) calloc(1, sizeof(cycle_element_t));
         when_null(celem_info, exit);
         element_init_info(celem_info, celement_instance);
         if(amxc_llist_set_at(priv_data->llist_cycle_period,
@@ -309,7 +318,7 @@ int led_init(amxd_object_t* led_instance) {
         when_failed(amxp_timer_new(&(priv_data->cycle_timer), element_start_next, led_instance), exit);
         retval = amxp_timer_start(priv_data->cycle_timer, 0);
     } else {
-        priv_data = led_instance->priv;
+        priv_data = (led_instance_t*) led_instance->priv;
         retval = priv_data->llist_cycle_period == NULL;
     }
 
