@@ -139,7 +139,10 @@ int test_teardown(UNUSED void** state) {
 void test_led_device_exists(UNUSED void** state) {
     assert_int_equal(led_device_exists("led_orange"), 1);
     assert_int_equal(led_device_exists("led_white"), 1);
-    assert_int_equal(led_device_exists("led_blue"), 0);
+    assert_int_equal(led_device_exists("led_red"), 1);
+    assert_int_equal(led_device_exists("led_green"), 1);
+    assert_int_equal(led_device_exists("led_blue"), 1);
+    assert_int_equal(led_device_exists("led_purple"), 0);
 }
 void test_set_brightness(UNUSED void** state) {
     amxd_object_t* led_instance = amxd_dm_findf(&dm, "LEDs.LED.led_front.");
@@ -166,8 +169,33 @@ void test_set_color(UNUSED void** state) {
     amxd_object_t* led_instance = amxd_dm_findf(&dm, "LEDs.LED.led_front.");
     led_instance_t* led_info = led_instance->priv;
     rgb_t orange_rgb = {255, 166, 0};
+    rgb_t white_rgb = {255, 255, 255};
+    rgb_t off_rgb = {0, 0, 0};
+    rgb_t wrong_rgb = {125, 125, 125};
     led_set_color(led_info, orange_rgb);
     assert_false(file_content_equals(led_param(orange, brightness), "0"));
+    assert_true(file_content_equals(led_param(orange, brightness), "255"));
+    led_set_color(led_info, white_rgb);
+    assert_true(file_content_equals(led_param(white, brightness), "255"));
+    // turn leds off
+    led_set_color(led_info, off_rgb);
     assert_true(file_content_equals(led_param(white, brightness), "0"));
+    assert_true(file_content_equals(led_param(orange, brightness), "0"));
+    // unsupported color
+    led_set_color(led_info, wrong_rgb);
+    assert_false(file_content_equals(led_param(white, brightness), "125"));
+    assert_false(file_content_equals(led_param(orange, brightness), "125"));
+
+    amxd_object_t* led_instance_rgb = amxd_dm_findf(&dm, "LEDs.LED.led_back.");
+    led_instance_t* led_info_rgb = led_instance_rgb->priv;
+    rgb_t red_rgb = {255, 0, 0};
+    rgb_t green_rgb = {0, 255, 0};
+    rgb_t blue_rgb = {0, 0, 255};
+    led_set_color(led_info_rgb, red_rgb);
+    assert_true(file_content_equals(led_param(red, brightness), "255"));
+    led_set_color(led_info_rgb, green_rgb);
+    assert_true(file_content_equals(led_param(green, brightness), "255"));
+    led_set_color(led_info_rgb, blue_rgb);
+    assert_true(file_content_equals(led_param(blue, brightness), "255"));
 }
 

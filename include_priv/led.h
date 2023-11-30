@@ -110,6 +110,12 @@ typedef struct {
 } rgb_t;
 
 typedef struct {
+    const char* red_led;
+    const char* green_led;
+    const char* blue_led;
+} rgb_led_t;
+
+typedef struct {
     amxp_timer_t* cycle_timer;
     amxc_llist_t* llist_led_device;
     amxc_llist_t* llist_cycle_period;

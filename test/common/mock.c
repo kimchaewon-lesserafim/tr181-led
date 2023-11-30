@@ -153,4 +153,7 @@ void init_led_files(void) {
     fclose(fopen(led_param(orange, brightness), "w"));
     fclose(fopen(led_param(orange, delay_on), "w"));
     fclose(fopen(led_param(white, delay_off), "w"));
+    fclose(fopen(led_param(red, brightness), "w"));
+    fclose(fopen(led_param(green, brightness), "w"));
+    fclose(fopen(led_param(blue, brightness), "w"));
 }

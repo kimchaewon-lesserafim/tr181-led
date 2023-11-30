@@ -137,18 +137,95 @@ exit:
     return retval;
 }
 
+static bool led_validate_colors(led_instance_t* led_info, rgb_t color_info, rgb_led_t* color_led_ref) {
+    led_device_t* device_info = NULL;
+    bool valid_red = color_info.red == 0 ? true : false;
+    bool valid_green = color_info.green == 0 ? true : false;
+    bool valid_blue = color_info.blue == 0 ? true : false;
+    bool single_led = false;
+    rgb_t red_component = {color_info.red, 0, 0};
+    rgb_t green_component = {0, color_info.green, 0};
+    rgb_t blue_component = {0, 0, color_info.blue};
+
+    // compare each component (r,g,b) with the associated color supported
+    // if the component is 0 => skip
+    amxc_llist_for_each(it, led_info->llist_led_device) {
+        device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
+        when_true_status(same_color(device_info->color, color_info), exit, single_led = true);
+
+        if((valid_red == false) && same_color(device_info->color, red_component)) {
+            valid_red = true;
+            color_led_ref->red_led = device_info->sysfs_name;
+        }
+        if((valid_green == false) && same_color(device_info->color, green_component)) {
+            valid_green = true;
+            color_led_ref->green_led = device_info->sysfs_name;
+        }
+        if((valid_blue == false) && same_color(device_info->color, blue_component)) {
+            valid_blue = true;
+            color_led_ref->blue_led = device_info->sysfs_name;
+        }
+        if(valid_red && valid_green && valid_blue) {
+            break;
+        }
+    }
+exit:
+    return (valid_red == true && valid_green == true && valid_blue == true) || single_led == true;
+}
+
+static bool led_apply_colors(led_instance_t* led_info, rgb_t color_info, rgb_led_t color_led_ref) {
+    led_device_t* device_info = NULL;
+    bool retval = false;
+    // apply color component by component (assume that each led handles only one component)
+    amxc_llist_for_each(it, led_info->llist_led_device) {
+        device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
+        if(same_color(device_info->color, color_info)) {
+            // case of a single led handling the color
+            retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_BRIGHTNESS, device_info->max_brightness);
+            // turn off other leds
+            it = amxc_llist_it_get_next(it);
+            while(it != NULL) {
+                device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
+                retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_BRIGHTNESS, 0);
+                it = amxc_llist_it_get_next(it);
+            }
+            break;
+        }
+        if(strcmp(color_led_ref.red_led, device_info->sysfs_name) == 0) {
+            retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_BRIGHTNESS, device_info->max_brightness);
+        } else if(strcmp(color_led_ref.green_led, device_info->sysfs_name) == 0) {
+            retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_BRIGHTNESS, device_info->max_brightness);
+        } else if(strcmp(color_led_ref.blue_led, device_info->sysfs_name) == 0) {
+            retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_BRIGHTNESS, device_info->max_brightness);
+        } else {
+            retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_BRIGHTNESS, 0);
+        }
+    }
+    return retval;
+}
+
 bool led_set_color(led_instance_t* led_info, rgb_t color_info) {
     bool retval = false;
-    uint8_t coef_brightness = 0;
     led_device_t* device_info = NULL;
+    rgb_t color_off = {0, 0, 0};
+    rgb_led_t color_led_ref = {"", "", ""};
 
     when_null(led_info, exit);
     retval = true;
-    amxc_llist_for_each(it, led_info->llist_led_device) {
-        device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
-        coef_brightness = same_color(device_info->color, color_info) ? device_info->max_brightness : 0;
-        retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_BRIGHTNESS, coef_brightness);
+    // check if color is supported
+    // no need to check for turning leds off
+    if(same_color(color_off, color_info)) {
+        amxc_llist_for_each(it, led_info->llist_led_device) {
+            device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
+            retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_BRIGHTNESS, 0);
+        }
+        goto exit;
     }
+
+    // unsupported color (missing led or unsupported component)
+    when_false_status(led_validate_colors(led_info, color_info, &color_led_ref), exit, retval = false);
+
+    retval = led_apply_colors(led_info, color_info, color_led_ref);
 exit:
     return retval;
 }

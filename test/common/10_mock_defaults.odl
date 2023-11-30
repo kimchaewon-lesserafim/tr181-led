@@ -29,6 +29,42 @@
             parameter RelativeYPosition = 0;
             parameter SupportedColor = "FFFFFF";
         }
+        instance add(0,"led_back") {
+            parameter Name = "led_back";
+            parameter Status = "InUse";
+            parameter Reason = "Secondary status led";
+            parameter CyclePeriodRepetitions = -1;
+            parameter Location = "Back";
+            parameter RelativeXPosition = 0;
+            parameter RelativeYPosition = 0;
+        }
+        instance add(0,"led_red") {
+            parameter Name = "led_red";
+            parameter Status = "InUse";
+            parameter Reason = "Back Red LED";
+            parameter CyclePeriodRepetitions = 0;
+            parameter RelativeXPosition = 0;
+            parameter RelativeYPosition = 0;
+            parameter SupportedColor = "FF0000";
+        }
+        instance add(0,"led_green") {
+            parameter Name = "led_green";
+            parameter Status = "InUse";
+            parameter Reason = "Back Green LED";
+            parameter CyclePeriodRepetitions = 0;
+            parameter RelativeXPosition = 0;
+            parameter RelativeYPosition = 0;
+            parameter SupportedColor = "00FF00";
+        }
+        instance add(0,"led_blue") {
+            parameter Name = "led_blue";
+            parameter Status = "InUse";
+            parameter Reason = "Back Blue LED";
+            parameter CyclePeriodRepetitions = 0;
+            parameter RelativeXPosition = 0;
+            parameter RelativeYPosition = 0;
+            parameter SupportedColor = "0000FF";
+        }
     }
     object LEDs.LED.led_front.CycleElement {
         instance add("blink_up") {
@@ -91,6 +127,38 @@
             parameter RelativeXPosition = 0;
             parameter RelativeYPosition = 0;
             parameter SupportedColor = "FFFFFF";
+        }
+    } 
+    object LEDs.LED.led_back.ULED {
+        instance add() {
+            parameter LEDReference="LEDs.LED.led_red";
+            parameter Name = "led_red";
+            parameter Status = "InUse";
+            parameter Reason = "Back Red LED";
+            parameter CyclePeriodRepetitions = 0;
+            parameter RelativeXPosition = 0;
+            parameter RelativeYPosition = 0;
+            parameter SupportedColor = "FF0000";
+        }
+        instance add() {
+            parameter LEDReference="LEDs.LED.led_green";
+            parameter Name = "led_green";
+            parameter Status = "InUse";
+            parameter Reason = "Back Green LED";
+            parameter CyclePeriodRepetitions = 0;
+            parameter RelativeXPosition = 0;
+            parameter RelativeYPosition = 0;
+            parameter SupportedColor = "00FF00";
+        }
+        instance add() {
+            parameter LEDReference="LEDs.LED.led_blue";
+            parameter Name = "led_blue";
+            parameter Status = "InUse";
+            parameter Reason = "Back Blue LED";
+            parameter CyclePeriodRepetitions = 0;
+            parameter RelativeXPosition = 0;
+            parameter RelativeYPosition = 0;
+            parameter SupportedColor = "0000FF";
         }
     } 
 }
