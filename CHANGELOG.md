@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.6 - 2023-11-30(12:06:33 +0000)
+
+### Fixes
+
+- - [tr181-led] Add support for combining leds
+
 ## Release v0.4.5 - 2023-11-27(10:45:00 +0000)
 
 ### Fixes
