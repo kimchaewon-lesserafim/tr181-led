@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.7 - 2023-11-30(12:35:34 +0000)
+
+### Fixes
+
+- Improve initialization + use transactions to update dm
+
 ## Release v0.4.6 - 2023-11-30(12:06:33 +0000)
 
 ### Fixes
