@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.8 - 2023-12-01(16:58:45 +0000)
+
+### Fixes
+
+- [TR181 LED] Update CyclePeriodRepetitions correctly
+
 ## Release v0.4.7 - 2023-11-30(12:35:34 +0000)
 
 ### Fixes
