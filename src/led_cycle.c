@@ -153,17 +153,8 @@ static void update_cycle_count(amxd_object_t* led_instance) {
     amxd_status_t status = amxd_status_unknown_error;
     int32_t current_val = amxd_object_get_int32_t(led_instance, "CyclePeriodRepetitions", &status);
     if((status == amxd_status_ok) && (current_val > 0)) {
-        amxd_trans_t trans;
-
-        amxd_trans_init(&trans);
-        amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
-        amxd_trans_select_object(&trans, led_instance);
-        amxd_trans_set_value(int32_t, &trans, "CyclePeriodRepetitions", current_val - 1);
-        if(amxd_trans_apply(&trans, get_dm()) != amxd_status_ok) {
-            SAH_TRACEZ_ERROR(ME, "Failed to update CyclePeriodRepetitions");
-        }
-
-        amxd_trans_clean(&trans);
+        // Do not use a transaction here, that will trigger the led_start_cycle/led_stop_cycle functions
+        amxd_object_set_int32_t(led_instance, "CyclePeriodRepetitions", current_val - 1);
     }
 }
 
