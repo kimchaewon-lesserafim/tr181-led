@@ -10,8 +10,7 @@
         dm-save = false,
         load-dm-events = false,
         dm-save-on-changed = false,
-        dm-load = true,
-        dm-defaults = "defaults.d/"
+        dm-load = true
     };
 
     sahtrace = {
@@ -31,6 +30,7 @@ import "mod-dmext.so" as tr181;
 
 
 include "${definition_file}";
+#include "defaults.d/";
 #include "mod-led-scenarios.odl";
 
 %define {

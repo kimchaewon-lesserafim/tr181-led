@@ -100,7 +100,7 @@
             }
             /**
             * The relative x position of the LED from left to right (x) and top
-            * to bottom (y) as the user looks at the device from the orientation 
+            * to bottom (y) as the user looks at the device from the orientation
             * identified in the Location parameter in its typical orientation(e.g., on-end, flat).
             *
             * @version 1.0
@@ -108,7 +108,7 @@
             %read-only uint32 RelativeXPosition;
             /**
             * The relative y position of the LED from left to right (x) and top
-            * to bottom (y) as the user looks at the device from the orientation 
+            * to bottom (y) as the user looks at the device from the orientation
             * identified in the Location parameter in its typical orientation(e.g., on-end, flat).
             *
             * @version 1.0
@@ -144,7 +144,7 @@
                 on action destroy call remove_ordered_instance;
 
                 /**
-                * The number of entries in the CycleElement table. 
+                * The number of entries in the CycleElement table.
                 *
                 * @version 1.0
                 */
@@ -172,7 +172,7 @@
                     on action validate call check_maximum_length 64;
                 }
                 /**
-                * Enables or disables this CycleElement instance. 
+                * Enables or disables this CycleElement instance.
                 *
                 * @version 1.0
                 */
@@ -226,7 +226,8 @@
             }
             object ULED[] {
                 string LEDReference {
-                    on action validate call check_is_object_ref;
+                    on action validate call matches_regexp "^$|^(Device\.)?LEDs\.LED\.([^\.]*|\[.*\])\.?$";
+                    on action validate call check_is_object_ref {"'Device.LEDs.'" = "LEDs."};
                     on action write call set_object_ref;
                     on action destroy call destroy_object_ref;
                 }
@@ -251,7 +252,8 @@
                 * @version 1.0
                 */
                 string CycleElementReference= "" {
-                    on action validate call check_is_object_ref;
+                    on action validate call matches_regexp "^$|^(Device\.)?LEDs\.LED\.([^\.]*|\[.*\])\.CycleElement\.([^\.]*|\[.*\])\.?$";
+                    on action validate call check_is_object_ref {"'Device.LEDs.'" = "LEDs."};
                     on action write call set_object_ref;
                     on action destroy call destroy_object_ref;
                 }
@@ -259,17 +261,17 @@
                 on action any call follow_reference "CycleElementReference";
             }
         }
-    }   
+    }
 }
 
 %populate {
     on event "dm:object-changed" call order_changed
         filter 'path matches "LEDs\.LED\.[0-9]+\.CycleElement\.[0-9]+\.$" &&
                 contains("parameters.Order")';
-                
+
     on event "dm:object-changed" call cycle_element_changed
         filter 'path matches "LEDs\.LED\.[0-9]+\.CycleElement\.[0-9]+\.$"';
-    
+
     on event "dm:instance-added" call cycle_element_added
         filter 'path matches "LEDs\.LED\.[0-9]+\.CycleElement\.$"';
 
@@ -282,5 +284,5 @@
 
     on event "dm:object-changed" call led_stop_cycle
         filter 'path matches "LEDs\.LED\.[0-9]+\.$" &&
-                parameters.CyclePeriodRepetitions.to == 0'; 
+                parameters.CyclePeriodRepetitions.to == 0';
 }
