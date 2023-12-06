@@ -1,3 +1,9 @@
+tr181-led (0.4.9) unstable; urgency=medium
+
+  * [TR181 LED] Load defaults directly from odl file
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 06 Dec 2023 13:41:42 +0000
+
 tr181-led (0.4.8) unstable; urgency=medium
 
   * [TR181 LED] Update CyclePeriodRepetitions correctly

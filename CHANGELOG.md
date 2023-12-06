@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.9 - 2023-12-06(13:41:41 +0000)
+
+### Fixes
+
+- [TR181 LED] Load defaults directly from odl file
+
 ## Release v0.4.8 - 2023-12-01(16:58:45 +0000)
 
 ### Fixes
