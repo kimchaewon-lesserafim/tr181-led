@@ -231,24 +231,24 @@ exit:
 }
 
 static bool led_is_brightness_applied(led_instance_t* led_info) {
-    bool uniform_brightness = true;
+    bool uniform_brightness_capacity = true;
     led_device_t* device_info = NULL;
 
     if(amxc_llist_size(led_info->llist_led_device) > 1) {
         amxc_llist_it_t* first = amxc_llist_get_first(led_info->llist_led_device);
         device_info = amxc_llist_it_get_data(first, led_device_t, ll_it);
-        uint32_t ref_val = led_brightness(device_info->sysfs_name, false);
+        int32_t ref_val = device_info->max_brightness;
 
         amxc_llist_for_each(it, led_info->llist_led_device) {
             device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
-            if(led_brightness(device_info->sysfs_name, false) != ref_val) {
-                uniform_brightness = false;
+            if(device_info->max_brightness != ref_val) {
+                uniform_brightness_capacity = false;
                 break;
             }
         }
     }
 
-    return uniform_brightness;
+    return uniform_brightness_capacity;
 }
 
 bool led_set_brightness(led_instance_t* led_info, int32_t brightness_info, bool force) {
@@ -263,9 +263,10 @@ bool led_set_brightness(led_instance_t* led_info, int32_t brightness_info, bool 
     }
     amxc_llist_for_each(it, led_info->llist_led_device) {
         device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
-        if(device_info->max_brightness >= 0) {
-            retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_BRIGHTNESS,
-                                             device_info->max_brightness < brightness_info ? device_info->max_brightness : brightness_info);
+        if((device_info->max_brightness >= 0) && ((force == true) || (led_brightness(device_info->sysfs_name, false) > 0))) {
+            // led_apply_colors sets brightness to either 0 or max_brightness, so the brightness is computed from max_brightness
+            int32_t brightness_val = (int32_t) floor(((double) brightness_info / 100) * (double) device_info->max_brightness);
+            retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_BRIGHTNESS, brightness_val);
         }
     }
 exit:

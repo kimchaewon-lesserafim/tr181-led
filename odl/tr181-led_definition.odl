@@ -198,12 +198,13 @@
                     on action validate call matches_regexp "[0-9A-F]{6}";
                 }
                 /**
-                * The brightness being set to the LEDs, or -1 if not changed
+                * The brightness being set to the LEDs in percentage, or -1 if not changed
                 * Note: If MaxBrightness < 0 for a LED, its brightness is not changed
                 *
                 * @version 1.0
                 */
                 int32 '${prefix_}Brightness' {
+                    on action validate call check_range [-1, 100];
                     default -1;
                 }
                 /**

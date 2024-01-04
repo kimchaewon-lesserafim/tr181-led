@@ -82,6 +82,7 @@ extern "C"
 #include <amxd/amxd_transaction.h>
 #include <amxo/amxo.h>
 #include <errno.h>
+#include <math.h>
 
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
