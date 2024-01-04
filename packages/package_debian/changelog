@@ -1,3 +1,9 @@
+tr181-led (0.4.10) unstable; urgency=medium
+
+  * [tr181-led] Brightness not applied in the case of multiple LEDs
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 04 Jan 2024 15:49:39 +0000
+
 tr181-led (0.4.9) unstable; urgency=medium
 
   * [TR181 LED] Load defaults directly from odl file

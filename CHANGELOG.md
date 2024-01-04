@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.10 - 2024-01-04(15:49:37 +0000)
+
+### Fixes
+
+- [tr181-led] Brightness not applied in the case of multiple LEDs
+
 ## Release v0.4.9 - 2023-12-06(13:41:41 +0000)
 
 ### Fixes
