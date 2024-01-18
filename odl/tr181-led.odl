@@ -22,6 +22,10 @@
         "led" = "${default_trace_zone_level}"
     };
 
+    pcm_svc_config = {
+        "Objects" = "LEDs",
+        "BackupFiles" = "tr181-led"
+    };
 }
 
 
@@ -41,3 +45,4 @@ include "${definition_file}";
 %populate{
     on event "app:start" call led_app_start;
 }
+#include "mod_pcm_svc.odl";
