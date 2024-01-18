@@ -1,3 +1,9 @@
+tr181-led (0.4.11) unstable; urgency=medium
+
+  * [PCM] Add PCM support in tr181-led
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 18 Jan 2024 13:31:30 +0000
+
 tr181-led (0.4.10) unstable; urgency=medium
 
   * [tr181-led] Brightness not applied in the case of multiple LEDs

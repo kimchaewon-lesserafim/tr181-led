@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.11 - 2024-01-18(13:31:29 +0000)
+
+### Other
+
+- [PCM] Add PCM support in tr181-led
+
 ## Release v0.4.10 - 2024-01-04(15:49:37 +0000)
 
 ### Fixes
