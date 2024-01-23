@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.12 - 2024-01-23(10:39:58 +0000)
+
+### Fixes
+
+- tr181-led Failed to open /sys/class/leds/safran-mcu-ledX/delay_off
+
 ## Release v0.4.11 - 2024-01-18(13:31:29 +0000)
 
 ### Other

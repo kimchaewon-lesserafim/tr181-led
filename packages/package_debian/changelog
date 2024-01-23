@@ -1,3 +1,9 @@
+tr181-led (0.4.12) unstable; urgency=medium
+
+  * tr181-led Failed to open /sys/class/leds/safran-mcu-ledX/delay_off
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 23 Jan 2024 10:39:58 +0000
+
 tr181-led (0.4.11) unstable; urgency=medium
 
   * [PCM] Add PCM support in tr181-led
