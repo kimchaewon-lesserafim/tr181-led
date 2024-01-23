@@ -158,7 +158,10 @@ void test_set_fade(UNUSED void** state) {
     amxd_object_t* led_instance = amxd_dm_findf(&dm, "LEDs.LED.led_front.");
     led_instance_t* led_info = led_instance->priv;
     led_set_fade(led_info, 1000);
-
+    assert_true(file_content_equals(led_param(orange, trigger), "timer"));
+    assert_true(file_content_equals(led_param(orange, mode), "fade"));
+    assert_true(file_content_equals(led_param(white, trigger), "timer"));
+    assert_true(file_content_equals(led_param(white, mode), "fade"));
     assert_true(file_content_equals(led_param(orange, delay_on), "500"));
     assert_true(file_content_equals(led_param(orange, delay_off), "500"));
     assert_true(file_content_equals(led_param(white, delay_on), "500"));

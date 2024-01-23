@@ -91,10 +91,16 @@ extern "C"
 
 #define LED_TR181_PATH "LEDs.LED"
 #define LED_DEVICE_PATH "/sys/class/leds"
+#define LED_DEFAULT_TRIGGER "none"
+#define LED_DEFAULT_MODE "steady"
+
 #define SYSFS_LED_BRIGHTNESS "brightness"
 #define SYSFS_LED_DELAY_ON "delay_on"
 #define SYSFS_LED_DELAY_OFF "delay_off"
 #define SYSFS_LED_MAXBRIGHTNESS "max_brightness"
+#define SYSFS_LED_MODE "mode"
+#define SYSFS_LED_TRIGGER "trigger"
+
 #define MAX_LEN_PATH 256
 #define MAX_LEN_BUFFER 32
 
@@ -157,7 +163,7 @@ bool led_set_element(led_instance_t* led_info, cycle_element_t* cycle_info);
 bool led_set_brightness(led_instance_t* led_info, int32_t brightness, bool force);
 bool led_set_fade(led_instance_t* led_info, uint32_t fade_ms);
 bool led_set_color(led_instance_t* led_info, rgb_t color_info);
-bool led_init_fade_mode(const char* device_name);
+bool led_set_mode(const char* device_name, const char* trigger, const char* mode);
 //Cleaning used memory
 int led_deinit_all(void);
 void led_device_clean(amxc_llist_it_t* it);

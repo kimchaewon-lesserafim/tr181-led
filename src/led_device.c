@@ -112,10 +112,9 @@ static bool led_sysfs_write_uint32(const char* led_name, const char* led_attribu
     return led_sysfs_write(led_name, led_attribute_name, buff);
 }
 
-bool led_init_fade_mode(const char* device_name) {
-    bool retval = led_sysfs_write(device_name, "trigger", "timer");
-    retval &= led_sysfs_write(device_name, "mode", "fade");
-    led_sysfs_write(device_name, "trigger", "none");
+bool led_set_mode(const char* device_name, const char* trigger, const char* mode) {
+    bool retval = led_sysfs_write(device_name, SYSFS_LED_TRIGGER, trigger);
+    retval &= led_sysfs_write(device_name, SYSFS_LED_MODE, mode);
     return retval;
 }
 
@@ -128,7 +127,7 @@ bool led_set_fade(led_instance_t* led_info, uint32_t fade_ms) {
     amxc_llist_for_each(it, led_info->llist_led_device) {
         device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
         if(device_info->has_fade) {
-            retval &= led_init_fade_mode(device_info->sysfs_name);
+            retval &= led_set_mode(device_info->sysfs_name, "timer", "fade");
             retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_DELAY_ON, fade_ms / 2);
             retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_DELAY_OFF, fade_ms / 2);
         }

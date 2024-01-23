@@ -188,7 +188,7 @@ static led_device_t* get_device_info(const char* device_name, const char* colorh
     uled_device_info->sysfs_name = device_name;
     hex_to_rgb(colorhex, &(uled_device_info->color));
     uled_device_info->max_brightness = led_brightness(device_name, true);
-    uled_device_info->has_fade = led_init_fade_mode(device_name);
+    uled_device_info->has_fade = led_set_mode(device_name, "timer", "fade");
 exit:
     return uled_device_info;
 }
@@ -244,6 +244,7 @@ static int init_uled(led_instance_t* parent_led_info, amxd_object_t* uled_instan
         uled_device_info = get_device_info(GET_CHAR(amxd_object_get_param_value(ref_led_instance, "Name"), NULL),
                                            GET_CHAR(amxd_object_get_param_value(uled_instance, "SupportedColor"), NULL));
         when_null(uled_device_info, exit);
+        led_set_mode(uled_device_info->sysfs_name, LED_DEFAULT_TRIGGER, LED_DEFAULT_MODE);
         update_device_max_brightness(uled_device_info, ref_led_instance);
         retval = amxc_llist_append(parent_led_info->llist_led_device, &(uled_device_info->ll_it));
     }
