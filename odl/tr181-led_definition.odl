@@ -225,7 +225,7 @@
                 */
                 uint32 FadeInterval;
             }
-            object ULED[] {
+            %protected object ULED[] {
                 string LEDReference {
                     on action validate call matches_regexp "^$|^(Device\.)?LEDs\.LED\.([^\.]*|\[.*\])\.?$";
                     on action validate call check_is_object_ref {"'Device.LEDs.'" = "LEDs."};
