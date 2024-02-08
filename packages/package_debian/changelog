@@ -1,3 +1,9 @@
+tr181-led (0.5.0) unstable; urgency=medium
+
+  * tr181-led Set objects and parameters as protected
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 08 Feb 2024 14:11:51 +0000
+
 tr181-led (0.4.12) unstable; urgency=medium
 
   * tr181-led Failed to open /sys/class/leds/safran-mcu-ledX/delay_off

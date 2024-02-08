@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.5.0 - 2024-02-08(14:11:51 +0000)
+
+### Security
+
+- tr181-led Set objects and parameters as protected
+
 ## Release v0.4.12 - 2024-01-23(10:39:58 +0000)
 
 ### Fixes
