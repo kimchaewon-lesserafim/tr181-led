@@ -4,7 +4,7 @@
     *
     * @version 1.0
     */
-    object LEDs{
+    %persistent object LEDs{
         /**
         * Each instance of this object describes an LED on the device.
         *
