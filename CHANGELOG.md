@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.5.1 - 2024-02-20(10:40:00 +0000)
+
+### Fixes
+
+- [tr181-led] Add upgrade persistence capability for X_SOFTATHOME-COM_Config
+
 ## Release v0.5.0 - 2024-02-08(14:11:51 +0000)
 
 ### Security
