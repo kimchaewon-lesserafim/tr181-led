@@ -221,3 +221,23 @@ void _cycle_element_removed(UNUSED const char* const event_name,
         element_clean(element_it);
     }
 }
+
+void _led_suspend(UNUSED const char* const event_name,
+                  UNUSED const amxc_var_t* const event_data,
+                  UNUSED void* const priv) {
+    amxd_object_t* led_instance = NULL;
+    led_instance_t* priv_data = NULL;
+    cycle_element_t* current_element = NULL;
+
+    amxd_object_for_each(instance, it, get_object(LED_TR181_PATH)) {
+        led_instance = amxc_llist_it_get_data(it, amxd_object_t, it);
+        priv_data = (led_instance_t*) led_instance->priv;
+        if(priv_data != NULL) {
+            priv_data->suspend = !priv_data->suspend;
+            if(priv_data->current_element != NULL) {
+                current_element = amxc_llist_it_get_data(priv_data->current_element, cycle_element_t, ll_it);
+                led_set_color(priv_data, current_element->color);
+            }
+        }
+    }
+}

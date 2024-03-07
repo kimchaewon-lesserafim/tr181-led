@@ -130,6 +130,7 @@ typedef struct {
     amxc_llist_t* llist_cycle_period;
     amxc_llist_it_t* current_element;
     bool controlled;
+    bool suspend;
 } led_instance_t;
 
 typedef struct {

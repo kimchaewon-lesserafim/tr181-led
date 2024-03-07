@@ -318,6 +318,8 @@ int led_init(amxd_object_t* led_instance) {
 
         when_failed(amxp_timer_new(&(priv_data->cycle_timer), element_start_next, led_instance), exit);
         retval = amxp_timer_start(priv_data->cycle_timer, 0);
+
+        priv_data->suspend = false;
     } else {
         priv_data = (led_instance_t*) led_instance->priv;
         retval = priv_data->llist_cycle_period == NULL;

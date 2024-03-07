@@ -6,6 +6,12 @@
     */
     %persistent object LEDs{
         /**
+        * Switches on or off all LED devices.
+        *
+        * @version 1.0
+        */
+        %protected bool Suspend = false;
+        /**
         * Each instance of this object describes an LED on the device.
         *
         * The default illumination characteristics (e.g., Color, Brightness) of an in use LED is vendor specific.
@@ -286,4 +292,7 @@
     on event "dm:object-changed" call led_stop_cycle
         filter 'path matches "LEDs\.LED\.[0-9]+\.$" &&
                 parameters.CyclePeriodRepetitions.to == 0';
+
+    on event "dm:object-changed" call led_suspend
+        filter 'path matches "LEDs\.$" && contains("parameters.Suspend")';
 }

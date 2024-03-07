@@ -211,9 +211,8 @@ bool led_set_color(led_instance_t* led_info, rgb_t color_info) {
 
     when_null(led_info, exit);
     retval = true;
-    // check if color is supported
-    // no need to check for turning leds off
-    if(same_color(color_off, color_info)) {
+
+    if((led_info->suspend == true) || same_color(color_off, color_info)) {
         amxc_llist_for_each(it, led_info->llist_led_device) {
             device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
             retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_BRIGHTNESS, 0);
@@ -265,6 +264,9 @@ bool led_set_brightness(led_instance_t* led_info, int32_t brightness_info, bool 
         if((device_info->max_brightness >= 0) && ((force == true) || (led_brightness(device_info->sysfs_name, false) > 0))) {
             // led_apply_colors sets brightness to either 0 or max_brightness, so the brightness is computed from max_brightness
             int32_t brightness_val = (int32_t) floor(((double) brightness_info / 100) * (double) device_info->max_brightness);
+            if(led_info->suspend == true) {
+                brightness_val = 0;
+            }
             retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_BRIGHTNESS, brightness_val);
         }
     }
