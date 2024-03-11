@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.5.2 - 2024-03-11(16:45:50 +0000)
+
+### Other
+
+- [tr181-led] Add support for led button
+
 ## Release v0.5.1 - 2024-02-20(10:40:00 +0000)
 
 ### Fixes

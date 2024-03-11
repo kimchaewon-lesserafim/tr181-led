@@ -1,3 +1,9 @@
+tr181-led (0.5.2) unstable; urgency=medium
+
+  * [tr181-led] Add support for led button
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 11 Mar 2024 16:45:51 +0000
+
 tr181-led (0.5.1) unstable; urgency=medium
 
   * [tr181-led] Add upgrade persistence capability for X_SOFTATHOME-COM_Config
