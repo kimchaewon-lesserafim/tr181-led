@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.0 - 2024-03-19(14:40:20 +0000)
+
+### New
+
+- [tr181-led] Add reboot persistence in configuration
+
 ## Release v0.5.2 - 2024-03-11(16:45:50 +0000)
 
 ### Other

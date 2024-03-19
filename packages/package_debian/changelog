@@ -1,3 +1,9 @@
+tr181-led (0.6.0) unstable; urgency=medium
+
+  * [tr181-led] Add reboot persistence in configuration
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 19 Mar 2024 14:40:21 +0000
+
 tr181-led (0.5.2) unstable; urgency=medium
 
   * [tr181-led] Add support for led button
