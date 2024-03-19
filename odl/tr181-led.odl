@@ -5,12 +5,16 @@
     definition_file = "${name}_definition.odl";
     led_devices_path = "/sys/class/leds";
     prefix_ = "X_PRPL-COM_";
+    storage_type = "odl";
+    storage_path = "${rw_data_path}/${name}";
 
     odl = {
-        dm-save = false,
+        dm-save = true,
+        dm-save-on-changed = true,
+        dm-save-delay = 1000,
         load-dm-events = false,
-        dm-save-on-changed = false,
-        dm-load = true
+        dm-load = true,
+        directory = "${storage_path}/odl"
     };
 
     sahtrace = {
