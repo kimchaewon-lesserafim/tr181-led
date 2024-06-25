@@ -40,10 +40,12 @@
 import "${name}.so" as "${name}";
 import "mod-dmext.so" as tr181;
 
+requires "Users.User.";
 
 include "${definition_file}";
 #include "defaults.d/";
 #include "mod-led-scenarios.odl";
+#include "${name}_caps.odl";
 
 %define {
     entry-point tr181-led.led_main;

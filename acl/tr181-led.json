@@ -1,0 +1,10 @@
+{
+	"user": "tr181_app",
+	"publish": ["*"],
+	"access": {
+		"*": {
+			"methods": [ "*" ]
+		}
+	},
+	"subscribe": ["*"]
+}
