@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.0 - 2024-07-02(08:54:37 +0000)
+
+### New
+
+- Export brightness management functions to external module
+
 ## Release v0.7.1 - 2024-04-10(08:47:36 +0000)
 
 ### Changes

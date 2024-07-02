@@ -1,3 +1,9 @@
+tr181-led (0.8.0) unstable; urgency=medium
+
+  * Export brightness management functions to external module
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 02 Jul 2024 08:54:37 +0000
+
 tr181-led (0.7.1) unstable; urgency=medium
 
   * Make amxb timeouts configurable
