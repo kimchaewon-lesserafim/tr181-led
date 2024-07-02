@@ -4,14 +4,19 @@ SUBDIRS := $(wildcard tr181-led_*)
 
 OBJDIR = ../output/$(MACHINE)/coverage
 COVERREPORT = report
+MODDIRS := $(wildcard ../mod-*/src)
+MOT_DIR = modules_under_test
 
-run: $(OBJDIR)/
-	@for dir in $(SUBDIRS); do make -C $$dir $@  || exit -1; done
+run: $(OBJDIR)/ $(MOT_DIR)/
+	@for dir in $(MODDIRS); do make -C $$dir || exit -1; done
+	@for dir in $(SUBDIRS); do make -C $$dir $@ || exit -1; done
 	@rm -rf $(OBJDIR)/test_*
 
 clean: 
 	rm -rf $(OBJDIR)
 	rm -rf $(OBJDIR)/$(COVERREPORT)
+	@for dir in $(MODDIRS); do make -C $$dir clean || exit -1; done
+	rm -rf $(MOT_DIR)
 	find .. -name "run_test" -delete
 
 coverage: $(OBJDIR)/$(COVERREPORT)/
@@ -27,6 +32,9 @@ $(OBJDIR)/:
 	mkdir -p $@
 
 $(OBJDIR)/$(COVERREPORT)/:
+	mkdir -p $@
+
+$(MOT_DIR)/:
 	mkdir -p $@
 
 .PHONY: run clean coverage

@@ -332,10 +332,14 @@ exit:
 int led_init_all(void) {
     int retval = 0;
 
-    SAH_TRACEZ_INFO(ME, "Initializing LED devices");
+    SAH_TRACEZ_INFO(ME, "Initializing LED devices and loading extension module");
+
+    when_failed_trace(led_open_sysfsctrl(), exit, ERROR, "Could not load extension module");
+
     amxd_object_for_each(instance, it, get_object(LED_TR181_PATH)) {
         retval |= led_init(amxc_llist_it_get_data(it, amxd_object_t, it));
     }
+exit:
     return retval;
 }
 

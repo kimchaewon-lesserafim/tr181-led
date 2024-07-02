@@ -8,6 +8,9 @@
     prefix_ = "X_PRPL-COM_";
     storage_type = "odl";
     storage_path = "${rw_data_path}/${name}";
+    so-dir = "/usr/lib/amx/${name}/modules";
+    so-name = "mod-led-common";
+    mod-name = "common-behavior";
 
     odl = {
         dm-save = true,

@@ -89,27 +89,45 @@ exit:
 }
 
 static bool led_sysfs_write(const char* led_name, const char* led_attribute_name, const char* led_attribute_value) {
-    char path[MAX_LEN_PATH];
+    bool retval = false;
+    amxo_parser_t* parser = get_parser();
+    const char* const so_name = GETP_CHAR(&parser->config, "so-name");
+    const char* const mod_name = GETP_CHAR(&parser->config, "mod-name");
+    amxc_var_t data;
+    amxc_var_t ret;
+    amxc_string_t sysfs_path;
 
-    snprintf(path, sizeof(path), "%s/%s/%s", get_default_path(), led_name, led_attribute_name);
-    int fd = open(path, O_WRONLY | O_TRUNC);
-    if(fd < 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to open %s. Error message: %s", path, strerror(errno));
-        return false;
-    }
-    if(write(fd, led_attribute_value, strlen(led_attribute_value)) < 0) {
-        SAH_TRACEZ_ERROR(ME, "Failed to write %s. Error message: %s", path, strerror(errno));
-    }
-    close(fd);
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+    amxc_string_init(&sysfs_path, 0);
 
-    return true;
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    amxc_string_setf(&sysfs_path, "%s", get_default_path());
+    amxc_var_add_key(cstring_t, &data, "sysfs_path", amxc_string_get(&sysfs_path, 0));
+    amxc_var_add_key(cstring_t, &data, "led_name", led_name);
+    amxc_var_add_key(cstring_t, &data, "led_attribute_name", led_attribute_name);
+    amxc_var_add_key(cstring_t, &data, "led_attribute_value", led_attribute_value);
+
+    when_failed_trace(amxm_execute_function(so_name, mod_name, "led-sysfs-write", &data, &ret) != 0, exit, ERROR, "Call to led_sysfs_write failed");
+
+    retval = amxc_var_constcast(bool, &ret);
+
+exit:
+    amxc_string_clean(&sysfs_path);
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
+
+    return retval;
 }
 
 static bool led_sysfs_write_uint32(const char* led_name, const char* led_attribute_name, uint32_t led_attribute_value) {
+    bool retval = false;
     char buff[MAX_LEN_BUFFER] = {0};
 
-    snprintf(buff, sizeof(buff), "%" PRIu32, led_attribute_value);
-    return led_sysfs_write(led_name, led_attribute_name, buff);
+    snprintf(buff, sizeof(buff), "%u", led_attribute_value);
+    retval = led_sysfs_write(led_name, led_attribute_name, buff);
+
+    return retval;
 }
 
 bool led_set_mode(const char* device_name, const char* trigger, const char* mode) {
@@ -249,27 +267,58 @@ static bool led_is_brightness_applied(led_instance_t* led_info) {
     return uniform_brightness_capacity;
 }
 
+static void fill_led_info(amxc_var_t* data, amxc_llist_t* llist_led_device) {
+    amxc_var_t* llist_dev = amxc_var_add_key(amxc_llist_t, data, "led_devices", NULL);
+    amxc_llist_for_each(it, llist_led_device) {
+        amxc_var_t led_data;
+        amxc_var_init(&led_data);
+        amxc_var_set_type(&led_data, AMXC_VAR_ID_HTABLE);
+        led_device_t* device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
+        amxc_var_add_key(cstring_t, &led_data, "sysfs_name", device_info->sysfs_name);
+        amxc_var_add_key(int32_t, &led_data, "max_brightness", device_info->max_brightness);
+        amxc_var_add(amxc_htable_t, llist_dev, amxc_var_constcast(amxc_htable_t, &led_data));
+        amxc_var_clean(&led_data);
+    }
+}
+
 bool led_set_brightness(led_instance_t* led_info, int32_t brightness_info, bool force) {
     bool retval = false;
-    led_device_t* device_info = NULL;
+    amxo_parser_t* parser = get_parser();
+    const char* const so_name = GETP_CHAR(&parser->config, "so-name");
+    const char* const mod_name = GETP_CHAR(&parser->config, "mod-name");
 
     when_null(led_info, exit);
     retval = true;
     if((force == false) &&
        ((brightness_info < 0) || (led_is_brightness_applied(led_info) == false))) {
         goto exit;
+    } else {
+        amxc_var_t data;
+        amxc_var_t ret;
+        amxc_string_t sysfs_path;
+
+        amxc_var_init(&data);
+        amxc_var_init(&ret);
+        amxc_string_init(&sysfs_path, 0);
+
+        amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+        amxc_string_setf(&sysfs_path, "%s", get_default_path());
+        amxc_var_add_key(cstring_t, &data, "sysfs_path", amxc_string_get(&sysfs_path, 0));
+        amxc_var_add_key(int32_t, &data, "brightness_info", brightness_info);
+        amxc_var_add_key(bool, &data, "force", force);
+        amxc_var_add_key(bool, &data, "led_suspend", led_info->suspend);
+        fill_led_info(&data, led_info->llist_led_device);
+
+        when_failed_trace(amxm_execute_function(so_name, mod_name, "led-set-brightness", &data, &ret) != 0, skip, ERROR, "Call to led_set_brightness failed");
+
+        retval = amxc_var_constcast(bool, &ret);
+
+skip:
+        amxc_string_clean(&sysfs_path);
+        amxc_var_clean(&data);
+        amxc_var_clean(&ret);
     }
-    amxc_llist_for_each(it, led_info->llist_led_device) {
-        device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
-        if((device_info->max_brightness >= 0) && ((force == true) || (led_brightness(device_info->sysfs_name, false) > 0))) {
-            // led_apply_colors sets brightness to either 0 or max_brightness, so the brightness is computed from max_brightness
-            int32_t brightness_val = (int32_t) floor(((double) brightness_info / 100) * (double) device_info->max_brightness);
-            if(led_info->suspend == true) {
-                brightness_val = 0;
-            }
-            retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_BRIGHTNESS, brightness_val);
-        }
-    }
+
 exit:
     return retval;
 }
@@ -284,18 +333,31 @@ bool led_set_element(led_instance_t* led_info, cycle_element_t* cycle_info) {
 
 uint32_t led_brightness(const char* device_name, bool max) {
     uint32_t retval = 0;
-    char path[MAX_LEN_PATH] = {0};
-    char buff[MAX_LEN_BUFFER] = {0};
+    amxo_parser_t* parser = get_parser();
+    const char* const so_name = GETP_CHAR(&parser->config, "so-name");
+    const char* const mod_name = GETP_CHAR(&parser->config, "mod-name");
+    amxc_var_t data;
+    amxc_var_t ret;
+    amxc_string_t sysfs_path;
 
-    snprintf(path, sizeof(path), "%s/%s/%s", get_default_path(), device_name, max == true ? SYSFS_LED_MAXBRIGHTNESS : SYSFS_LED_BRIGHTNESS);
-    int fd = open(path, O_RDONLY);
-    if((fd < 0) || (read(fd, buff, MAX_LEN_BUFFER) <= 0)) {
-        SAH_TRACEZ_ERROR(ME, "Failed to read %s. Error message: %s", path, strerror(errno));
-    } else if(sscanf(buff, "%" SCNu32, &retval) <= 0) {
-        retval = 1;
-        SAH_TRACEZ_ERROR(ME, "Failed to get %s brightness information for [%s], setting value to %u.", max == true ? "max" : "", device_name, retval);
-    }
-    close(fd);
+    amxc_var_init(&data);
+    amxc_var_init(&ret);
+    amxc_string_init(&sysfs_path, 0);
+
+    amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
+    amxc_string_setf(&sysfs_path, "%s", get_default_path());
+    amxc_var_add_key(cstring_t, &data, "sysfs_path", amxc_string_get(&sysfs_path, 0));
+    amxc_var_add_key(cstring_t, &data, "device_name", device_name);
+    amxc_var_add_key(bool, &data, "get_max_brightness", max);
+
+    when_failed_trace(amxm_execute_function(so_name, mod_name, "led-brightness", &data, &ret) != 0, exit, ERROR, "Call to led_brightness failed");
+
+    retval = amxc_var_constcast(uint32_t, &ret);
+
+exit:
+    amxc_string_clean(&sysfs_path);
+    amxc_var_clean(&data);
+    amxc_var_clean(&ret);
 
     return retval;
 }

@@ -4,13 +4,14 @@ SRCDIR = $(realpath ../../src)
 OBJDIR = $(realpath ../../output/$(MACHINE)/coverage)
 INCDIR = $(realpath ../../include_priv ../common)
 MOCK_SRCDIR = $(realpath ../common/)
+MOT_DIR = $(realpath ../modules_under_test)
 
 HEADERS = $(wildcard $(INCDIR)/*.h)
 SOURCES = $(wildcard $(SRCDIR)/*.c)
 SOURCES += $(wildcard $(MOCK_SRCDIR)/*.c)
 
 CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
-          --std=gnu99 -g3 -Wmissing-declarations \
+          --std=gnu99 -fPIC -g3 -Wmissing-declarations \
 		  $(addprefix -I ,$(INCDIR)) -I$(OBJDIR)/.. \
 		  -fkeep-inline-functions -fkeep-static-functions \
 		  -Wno-format-nonliteral \
@@ -19,5 +20,5 @@ CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
 
 LDFLAGS += -fkeep-inline-functions -fkeep-static-functions \
 		   $(shell pkg-config --libs cmocka) \
-		   -lamxc -lamxd  -lamxo -lamxp  \
+		   -lamxc -lamxd -lamxm -lamxo -lamxp  \
 		   -lsahtrace -ldl -lpthread -levent -lm

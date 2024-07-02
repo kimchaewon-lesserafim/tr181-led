@@ -81,6 +81,7 @@ extern "C"
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_transaction.h>
 #include <amxo/amxo.h>
+#include <amxm/amxm.h>
 #include <errno.h>
 #include <math.h>
 
@@ -97,7 +98,6 @@ extern "C"
 #define SYSFS_LED_BRIGHTNESS "brightness"
 #define SYSFS_LED_DELAY_ON "delay_on"
 #define SYSFS_LED_DELAY_OFF "delay_off"
-#define SYSFS_LED_MAXBRIGHTNESS "max_brightness"
 #define SYSFS_LED_MODE "mode"
 #define SYSFS_LED_TRIGGER "trigger"
 
@@ -172,6 +172,7 @@ void element_clean(amxc_llist_it_t* it);
 //misc
 void hex_to_rgb(const char* hex, rgb_t* rgb_representation);
 
+int led_open_sysfsctrl(void);
 
 #ifdef __cplusplus
 }

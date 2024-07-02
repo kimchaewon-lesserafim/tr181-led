@@ -3,6 +3,9 @@
     %global odl = {
         dm-defaults = "../common/10_mock_defaults.odl"
     };
+    %global so-dir = "../modules_under_test";
+    %global so-name = "mod-led-common";
+    %global mod-name = "common-behavior";
     import-dirs = [
          ".",
          "/usr/lib/amx/modules/"

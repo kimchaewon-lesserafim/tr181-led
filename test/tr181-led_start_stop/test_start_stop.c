@@ -74,6 +74,7 @@
 #include <amxd/amxd_transaction.h>
 
 #include <amxo/amxo.h>
+#include <amxm/amxm.h>
 
 #include "test_start_stop.h"
 #include "dm_led.h"
@@ -109,6 +110,7 @@ int test_setup(UNUSED void** state) {
 }
 
 int test_teardown(UNUSED void** state) {
+    amxm_close_all();
     amxo_parser_clean(&parser);
     amxd_dm_clean(&dm);
 
