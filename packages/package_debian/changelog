@@ -1,3 +1,9 @@
+tr181-led (0.8.3) unstable; urgency=medium
+
+  * [tr181-led] Error on sysfs mode parameter at init of tr181-led
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 19 Aug 2024 09:53:33 +0000
+
 tr181-led (0.8.2) unstable; urgency=medium
 
   * - [amx] Failing to restart processes with init scripts

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.3 - 2024-08-19(09:53:33 +0000)
+
+### Fixes
+
+- [tr181-led] Error on sysfs mode parameter at init of tr181-led
+
 ## Release v0.8.2 - 2024-07-20(06:12:09 +0000)
 
 ### Other
