@@ -130,6 +130,24 @@ static bool led_sysfs_write_uint32(const char* led_name, const char* led_attribu
     return retval;
 }
 
+bool led_validate_trigger(const char* device_name, const char* trigger, const char* parameter, const char* value) {
+    bool retval = false;
+    char path[MAX_LEN_PATH] = {0};
+    struct stat info_param = {0};
+
+    when_null(device_name, exit);
+    when_null(trigger, exit);
+    when_null(parameter, exit);
+
+    when_false(led_sysfs_write(device_name, SYSFS_LED_TRIGGER, trigger), exit);
+    snprintf(path, sizeof(path), "%s/%s/%s", get_default_path(), device_name, parameter);
+    when_failed(stat(path, &info_param), exit);
+    retval = (value == NULL) || (led_sysfs_write(device_name, parameter, value));
+exit:
+    led_sysfs_write(device_name, SYSFS_LED_TRIGGER, LED_DEFAULT_TRIGGER);
+    return retval;
+}
+
 bool led_set_mode(const char* device_name, const char* trigger, const char* mode) {
     bool retval = led_sysfs_write(device_name, SYSFS_LED_TRIGGER, trigger);
     retval &= led_sysfs_write(device_name, SYSFS_LED_MODE, mode);

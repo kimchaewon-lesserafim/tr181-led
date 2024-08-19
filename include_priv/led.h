@@ -93,7 +93,6 @@ extern "C"
 #define LED_TR181_PATH "LEDs.LED"
 #define LED_DEVICE_PATH "/sys/class/leds"
 #define LED_DEFAULT_TRIGGER "none"
-#define LED_DEFAULT_MODE "steady"
 
 #define SYSFS_LED_BRIGHTNESS "brightness"
 #define SYSFS_LED_DELAY_ON "delay_on"
@@ -159,6 +158,7 @@ int led_init_all(void);
 //LED device access
 uint32_t led_brightness(const char* device_name, bool max);
 bool led_device_exists(const char* device_name);
+bool led_validate_trigger(const char* device_name, const char* trigger, const char* parameter, const char* value);
 int led_init(amxd_object_t* led_instance);
 bool led_set_element(led_instance_t* led_info, cycle_element_t* cycle_info);
 bool led_set_brightness(led_instance_t* led_info, int32_t brightness, bool force);
