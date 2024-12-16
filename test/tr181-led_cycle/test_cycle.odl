@@ -19,7 +19,7 @@
             parameter RelativeXPosition = 0;
             parameter RelativeYPosition = 0;
             parameter SupportedColor = "FFA600";
-	    parameter X_PRPL-COM_MaxBrightness = 255;
+	        parameter ${global_vendor_prefix_}MaxBrightness = 255;
         }
         instance add(0,"led_orange_white") {
             parameter Name = "led_white";
@@ -30,7 +30,7 @@
             parameter RelativeXPosition = 0;
             parameter RelativeYPosition = 0;
             parameter SupportedColor = "FFFFFF";
-	    parameter X_PRPL-COM_MaxBrightness = 255;
+	        parameter ${global_vendor_prefix_}MaxBrightness = 255;
         }
     }
     object LEDs.LED.led_front.CycleElement {
