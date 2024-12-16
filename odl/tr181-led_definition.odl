@@ -126,7 +126,7 @@
             *
             * @version 1.0
             */
-            %read-only int32 '${prefix_}MaxBrightness' {
+            %read-only int32 '${global_vendor_prefix_}MaxBrightness' {
                 default -1;
             }
             /**
@@ -209,7 +209,7 @@
                 *
                 * @version 1.0
                 */
-                int32 '${prefix_}Brightness' {
+                int32 '${global_vendor_prefix_}Brightness' {
                     on action validate call check_range [-1, 100];
                     default -1;
                 }

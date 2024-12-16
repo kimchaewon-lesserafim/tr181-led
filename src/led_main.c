@@ -98,7 +98,7 @@ char* get_default_path(void) {
 }
 
 const char* get_prefix(void) {
-    amxc_var_t* setting = amxo_parser_get_config(get_parser(), "prefix_");
+    amxc_var_t* setting = amxo_parser_get_config(get_parser(), "global_vendor_prefix_");
     return amxc_var_constcast(cstring_t, setting);
 }
 

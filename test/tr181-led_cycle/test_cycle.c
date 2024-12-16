@@ -223,7 +223,7 @@ void test_cycle_change(UNUSED void** state) {
     amxd_trans_set_value(uint32_t, &trans, "FadeInterval", 2911);
     amxd_trans_set_value(bool, &trans, "Enable", false);
     amxd_trans_set_value(cstring_t, &trans, "Color", "0000FF");
-    amxd_trans_set_value(int32_t, &trans, "X_PRPL-COM_Brightness", 53);
+    amxd_trans_set_value(int32_t, &trans, "X_TEST-COM_Brightness", 53);
     amxd_trans_set_value(int32_t, &trans, "Order", 2);
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     handle_events();
