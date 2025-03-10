@@ -97,11 +97,6 @@ char* get_default_path(void) {
     return app.default_led_path;
 }
 
-const char* get_prefix(void) {
-    amxc_var_t* setting = amxo_parser_get_config(get_parser(), "prefix_");
-    return amxc_var_constcast(cstring_t, setting);
-}
-
 void led_device_clean(amxc_llist_it_t* it) {
     led_device_t* uled = NULL;
 
@@ -194,17 +189,11 @@ exit:
 }
 
 static void update_device_max_brightness(led_device_t* uled_device_info, amxd_object_t* ref_led_instance) {
-    amxc_string_t path;
     amxd_status_t status = amxd_status_unknown_error;
     int32_t current_val = -1;
-    const char* path_str = NULL;
 
-    amxc_string_init(&path, 0);
-    amxc_string_setf(&path, "%sMaxBrightness", get_prefix());
-    path_str = amxc_string_get(&path, 0);
-
-    current_val = amxd_object_get_int32_t(ref_led_instance, path_str, &status);
-    when_failed_trace(status, exit, ERROR, "Failed to get %s", path_str);
+    current_val = amxd_object_get_int32_t(ref_led_instance, "MaxBrightness", &status);
+    when_failed_trace(status, exit, ERROR, "Failed to get MaxBrightness");
 
     if(current_val < 0) {
         amxd_trans_t trans;
@@ -213,9 +202,9 @@ static void update_device_max_brightness(led_device_t* uled_device_info, amxd_ob
 
         amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
         amxd_trans_select_object(&trans, ref_led_instance);
-        amxd_trans_set_value(int32_t, &trans, path_str, uled_device_info->max_brightness);
+        amxd_trans_set_value(int32_t, &trans, "MaxBrightness", uled_device_info->max_brightness);
         if(amxd_trans_apply(&trans, get_dm()) != amxd_status_ok) {
-            SAH_TRACEZ_ERROR(ME, "Failed to update %s", path_str);
+            SAH_TRACEZ_ERROR(ME, "Failed to update MaxBrightness");
         }
 
         amxd_trans_clean(&trans);
@@ -224,7 +213,7 @@ static void update_device_max_brightness(led_device_t* uled_device_info, amxd_ob
     }
 
 exit:
-    amxc_string_clean(&path);
+    return;
 }
 
 static int init_uled(led_instance_t* parent_led_info, amxd_object_t* uled_instance) {
@@ -314,7 +303,6 @@ int led_init(amxd_object_t* led_instance) {
 
         amxc_llist_new(&priv_data->llist_cycle_period);
         when_failed(init_cycle_elements(led_instance), exit);
-
         when_failed(amxp_timer_new(&(priv_data->cycle_timer), element_start_next, led_instance), exit);
         retval = amxp_timer_start(priv_data->cycle_timer, 0);
 

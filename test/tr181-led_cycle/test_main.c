@@ -71,6 +71,7 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_cycle_update),
         cmocka_unit_test(test_period_start_stop),
+        cmocka_unit_test(test_enable_led),
         cmocka_unit_test(test_cycle_change),
         cmocka_unit_test(test_cycle_removal),
         cmocka_unit_test(test_cycle_addition)

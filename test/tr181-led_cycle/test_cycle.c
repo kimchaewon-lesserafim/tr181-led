@@ -112,7 +112,6 @@ int test_setup(UNUSED void** state) {
     assert_int_equal(amxo_resolver_ftab_add(&parser, "led_start_cycle", AMXO_FUNC(_led_start_cycle)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "led_stop_cycle", AMXO_FUNC(_led_stop_cycle)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "led_app_start", AMXO_FUNC(_led_app_start)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "get_prefix", AMXO_FUNC(get_prefix)), 0);
 
 
 
@@ -159,6 +158,7 @@ void test_cycle_update(UNUSED void** state) {
     assert_int_equal(strcmp(current_element->obj_path, next_element->obj_path), 0);
     element_start_next(led_info->cycle_timer, led_instance);
 }
+
 void test_period_start_stop(UNUSED void** state) {
     led_instance_t* led_info = NULL;
     amxd_object_t* led_instance = amxd_dm_findf(&dm, "LEDs.LED.1.");
@@ -181,6 +181,36 @@ void test_period_start_stop(UNUSED void** state) {
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "LEDs.LED.1.");
     amxd_trans_set_value(int32_t, &trans, "CyclePeriodRepetitions", -1);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    handle_events();
+    wait_for_sigalarm(10);
+    assert_int_not_equal(amxp_timer_get_state(led_info->cycle_timer), amxp_timer_off);
+    assert_true(file_content_equals(led_param(orange, brightness), "255") || file_content_equals(led_param(white, brightness), "255"));
+    amxd_trans_clean(&trans);
+}
+
+void test_enable_led(UNUSED void** state) {
+    led_instance_t* led_info = NULL;
+    amxd_object_t* led_instance = amxd_dm_findf(&dm, "LEDs.LED.1.");
+    amxd_trans_t trans;
+
+    assert_non_null(led_instance);
+    led_info = led_instance->priv;
+    assert_non_null(led_info);
+    amxd_trans_init(&trans);
+    assert_int_not_equal(amxp_timer_get_state(led_info->cycle_timer), amxp_timer_off);
+    amxd_trans_select_pathf(&trans, "LEDs.LED.1.");
+    assert_true(file_content_equals(led_param(orange, brightness), "255") || file_content_equals(led_param(white, brightness), "255"));
+    amxd_trans_set_value(bool, &trans, "Enable", 0);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    handle_events();
+    assert_int_equal(amxp_timer_get_state(led_info->cycle_timer), amxp_timer_off);
+    assert_true(file_content_equals(led_param(orange, brightness), "0"));
+    assert_true(file_content_equals(led_param(white, brightness), "0"));
+    amxd_trans_clean(&trans);
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "LEDs.LED.1.");
+    amxd_trans_set_value(bool, &trans, "Enable", 1);
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     handle_events();
     wait_for_sigalarm(10);
@@ -223,7 +253,7 @@ void test_cycle_change(UNUSED void** state) {
     amxd_trans_set_value(uint32_t, &trans, "FadeInterval", 2911);
     amxd_trans_set_value(bool, &trans, "Enable", false);
     amxd_trans_set_value(cstring_t, &trans, "Color", "0000FF");
-    amxd_trans_set_value(int32_t, &trans, "X_PRPL-COM_Brightness", 53);
+    amxd_trans_set_value(int32_t, &trans, "Brightness", 53);
     amxd_trans_set_value(int32_t, &trans, "Order", 2);
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     handle_events();
