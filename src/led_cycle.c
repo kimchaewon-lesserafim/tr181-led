@@ -89,7 +89,8 @@ static bool led_valid_state(amxd_object_t* led_instance) {
     retval = strcmp("InUse", GET_CHAR(&led_params, "Status")) == 0 &&
         GET_INT32(&led_params, "CyclePeriodRepetitions") != 0 &&
         GET_INT32(&led_params, "CycleElementNumberOfEntries") != 0 &&
-        led_has_celement_enabled((led_instance_t*) led_instance->priv);
+        led_has_celement_enabled((led_instance_t*) led_instance->priv) &&
+        GET_BOOL(&led_params, "Enable");
 exit:
     amxc_var_clean(&led_params);
     return retval;
@@ -128,10 +129,7 @@ exit:
 
 void element_init_info(cycle_element_t* cycle_info, amxd_object_t* celement_instance) {
     amxc_var_t params;
-    amxc_string_t path;
-    amxc_string_init(&path, 0);
     amxc_var_init(&params);
-    amxc_string_setf(&path, "%sBrightness", get_prefix());
 
     when_null(cycle_info, exit);
     when_null(celement_instance, exit);
@@ -142,10 +140,9 @@ void element_init_info(cycle_element_t* cycle_info, amxd_object_t* celement_inst
     cycle_info->enabled = GET_BOOL(&params, "Enable");
     cycle_info->obj_path = amxd_object_get_path(celement_instance, AMXD_OBJECT_INDEXED);
     hex_to_rgb(GET_CHAR(&params, "Color"), &cycle_info->color);
-    cycle_info->brightness = GET_INT32(&params, amxc_string_get(&path, 0));
+    cycle_info->brightness = GET_INT32(&params, "Brightness");
     celement_instance->priv = cycle_info;
 exit:
-    amxc_string_clean(&path);
     amxc_var_clean(&params);
 }
 

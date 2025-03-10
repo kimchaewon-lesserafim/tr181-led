@@ -68,6 +68,7 @@ int test_teardown(void** state);
 
 void test_cycle_update(void** state);
 void test_period_start_stop(void** state);
+void test_enable_led(void** state);
 void test_cycle_change(void** state);
 void test_cycle_removal(void** state);
 void test_cycle_addition(void** state);

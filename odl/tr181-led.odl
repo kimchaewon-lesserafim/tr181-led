@@ -5,7 +5,6 @@
     name = "tr181-led";
     definition_file = "${name}_definition.odl";
     led_devices_path = "/sys/class/leds";
-    prefix_ = "X_PRPL-COM_";
     storage_type = "odl";
     storage_path = "${rw_data_path}/${name}";
     so-dir = "/usr/lib/amx/${name}/modules";
