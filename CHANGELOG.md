@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.0.0 - 2025-03-27(11:06:26 +0000)
+
+### Other
+
+- adapt synt to prpl-foundation
+- - TR-181: Device.LED power management
+
 ## Release v0.8.3 - 2024-08-19(09:53:33 +0000)
 
 ### Fixes
