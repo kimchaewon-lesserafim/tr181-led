@@ -1,0 +1,126 @@
+name: tr181-led
+
+short_description: "TR-181 compatible plugin for device LEDs management"
+long_description: ""
+
+
+type: plugin
+category: amx
+
+urls:
+  opensource: "https://gitlab.com/prpl-foundation/components/core/plugins/tr181-led"
+
+licenses:
+- name: "BSD-2-Clause-Patent"
+
+configs:
+  CONFIG_SAH_AMX_TR181_LED:
+    super: True
+    default: y
+    type: bool
+    description: "Build a tr181 compatible leds manager"
+  CONFIG_SAH_AMX_TR181_LED_ORDER:
+    depends: CONFIG_SAH_AMX_TR181_LED
+    default: 15
+    type: int
+    description: "Start up order"
+  CONFIG_SAH_AMX_TR181_LED_RUN_AS_USER:
+    depends: CONFIG_SAH_AMX_TR181_LED
+    default: "tr181_app"
+    type: string
+    description: "User will be used for the tr181-led plugin"
+  CONFIG_SAH_AMX_TR181_LED_RUN_AS_GROUP:
+    depends: CONFIG_SAH_AMX_TR181_LED
+    default: "tr181_app"
+    type: string
+    description: "Group will be used for the tr181-led plugin"
+
+
+makefiles:
+  compile:
+    - directory: "src"
+    - directory: "mod-led-common/src"
+    - directory: "odl"
+  clean:
+    - directory: "src"
+    - directory: "mod-led-common/src"
+    - directory: "test"
+    - directory: "odl"
+  test:
+    - directory: "test"
+      target: "run"
+    - directory: "test"
+      target: "coverage"
+
+
+artifacts:
+- source: "odl/$(COMPONENT).odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT).odl"
+  permissions: "0644"
+- source: "odl/$(COMPONENT)_definition.odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl"
+  permissions: "0644"
+- source: "odl/$(COMPONENT)_mapping.odl"
+  destination: "/etc/amx/tr181-device/extensions/01_device-led_mapping.odl"
+  permissions: "0644"
+- source: "odl/$(COMPONENT)_caps.odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_caps.odl"
+  permissions: "0644"
+- source: "output/$(MACHINE)/$(COMPONENT).so"
+  destination: "/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so"
+  permissions: "0755"
+  version: False
+- source: "output/$(MACHINE)/mod-led-common.so"
+  destination: "/usr/lib/amx/$(COMPONENT)/modules/mod-led-common.so"
+  permissions: "0644"
+  version: False
+- source: "acl/admin/$(COMPONENT).json"
+  destination: "$(ACLDIR)/admin/$(COMPONENT).json"
+  permissions: "0660"
+- source: "acl/$(COMPONENT).json"
+  destination: "/usr/share/acl.d/$(COMPONENT).json"
+  permissions: "0644"
+- source: "scripts/$(COMPONENT).sh"
+  destination: "$(INITDIR)/$(COMPONENT)"
+  permissions: "0755"
+  debug:
+    order: $(CONFIG_SAH_AMX_TR181_LED_ORDER)
+  init:
+    start: $(CONFIG_SAH_AMX_TR181_LED_ORDER)
+    stop: $(CONFIG_SAH_AMX_TR181_LED_ORDER)
+- source: "$(BINDIR)/amxrt"
+  destination: "$(BINDIR)/$(COMPONENT)"
+  symbolic: "True"
+
+dependencies:
+  compile:
+  - name: "libamxc"
+    min: "*"
+  - name: "libamxp"
+    min: "*"
+  - name: "libamxd"
+    min: "*"
+  - name: "libamxo"
+    min: "*"
+  - name: "libamxm"
+    min: "*"
+  - name: "libsahtrace"
+    min: "*"
+  - name: "mod-dmext"
+    min: "*"
+
+  runtime:
+  - name: "libamxc"
+  - name: "libamxp"
+  - name: "libamxd"
+  - name: "libamxo"
+  - name: "libamxm"
+  - name: "libsahtrace"
+  - name: "amxrt"
+  - name: "mod-dmext"
+
+doc:
+  parser: "amx"
+  odl:
+    - "odl/$(COMPONENT).odl"
+    - "odl/$(COMPONENT)_definition.odl"
