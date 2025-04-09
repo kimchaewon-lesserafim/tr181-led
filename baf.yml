@@ -12,6 +12,7 @@ urls:
 
 licenses:
 - name: "BSD-2-Clause-Patent"
+  holder: "SoftAtHome"
 
 configs:
   CONFIG_SAH_AMX_TR181_LED:
