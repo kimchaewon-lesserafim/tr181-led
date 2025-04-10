@@ -53,6 +53,16 @@
             %unique %key string Alias {
                 on action validate call check_maximum_length 64;
             }
+
+            /*
+             * Switches on or off the power of the LED.
+             *
+             * @version 2.19
+             */
+            %persistent bool Enable = true{
+                userflags %usersetting;
+            }
+        
             /**
             * The internal name used to identify this LED.
             *
@@ -124,9 +134,9 @@
             * The maximum brightness value that can be set for this led,
             * initialized with the value of max_brightness in the sysfs
             *
-            * @version 1.0
+            * @version 2.19
             */
-            %read-only int32 '${prefix_}MaxBrightness' {
+            %read-only int32 MaxBrightness {
                 default -1;
             }
             /**
@@ -207,9 +217,9 @@
                 * The brightness being set to the LEDs in percentage, or -1 if not changed
                 * Note: If MaxBrightness < 0 for a LED, its brightness is not changed
                 *
-                * @version 1.0
+                * @version 2.19
                 */
-                int32 '${prefix_}Brightness' {
+                int32 Brightness {
                     on action validate call check_range [-1, 100];
                     default -1;
                 }
@@ -287,11 +297,13 @@
 
     on event "dm:object-changed" call led_start_cycle
         filter 'path matches "LEDs\.LED\.[0-9]+\.$" &&
-                parameters.CyclePeriodRepetitions.to != 0';
+                ( parameters.CyclePeriodRepetitions.to != 0 ||
+                parameters.Enable.to == 1)';
 
     on event "dm:object-changed" call led_stop_cycle
         filter 'path matches "LEDs\.LED\.[0-9]+\.$" &&
-                parameters.CyclePeriodRepetitions.to == 0';
+                ( parameters.CyclePeriodRepetitions.to == 0 ||
+                parameters.Enable.to == 0 )';
 
     on event "dm:object-changed" call led_suspend
         filter 'path matches "LEDs\.$" && contains("parameters.Suspend")';

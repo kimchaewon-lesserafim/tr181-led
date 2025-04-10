@@ -73,7 +73,6 @@ void _led_start_cycle(UNUSED const char* const event_name,
     if(priv_data->cycle_timer != NULL) {
         amxd_trans_t trans;
 
-        SAH_TRACEZ_INFO(ME, "Starting LED cycle period");
         amxd_trans_init(&trans);
         amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
         amxd_trans_select_object(&trans, current_element);
@@ -137,8 +136,6 @@ void _cycle_element_changed(UNUSED const char* const event_name,
     amxc_llist_t* llist_cycle_period = NULL;
     amxc_var_t* params = GET_ARG(event_data, "parameters");
     amxc_var_t* var = NULL;
-    amxc_string_t path;
-    amxc_string_init(&path, 0);
 
     when_null(celem_info, exit);
 
@@ -159,8 +156,7 @@ void _cycle_element_changed(UNUSED const char* const event_name,
     if(var != NULL) {
         hex_to_rgb(GET_CHAR(var, "to"), &celem_info->color);
     }
-    amxc_string_setf(&path, "%sBrightness", get_prefix());
-    var = GET_ARG(params, amxc_string_get(&path, 0));
+    var = GET_ARG(params, "Brightness");
     if(var != NULL) {
         cycle_element_change_brightness(celem_info, var, event_data);
     }
@@ -175,7 +171,6 @@ void _cycle_element_changed(UNUSED const char* const event_name,
         amxp_timer_start(info_led->cycle_timer, 0);
     }
 exit:
-    amxc_string_clean(&path);
     return;
 }
 
