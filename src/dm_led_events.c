@@ -110,7 +110,7 @@ void _led_app_start(UNUSED const char* const sig_name,
 }
 
 static void cycle_element_change_brightness(cycle_element_t* celem_info, amxc_var_t* var, const amxc_var_t* const event_data) {
-    int32_t new_brightness = GET_INT32(var, "to");
+    uint32_t new_brightness = GET_UINT32(var, "to");
 
     if(celem_info->brightness != new_brightness) {
         amxd_object_t* led_instance = amxd_object_get_parent(amxd_object_get_parent(get_object(GET_CHAR(event_data, "path"))));
@@ -217,22 +217,31 @@ void _cycle_element_removed(UNUSED const char* const event_name,
     }
 }
 
-void _led_suspend(UNUSED const char* const event_name,
-                  UNUSED const amxc_var_t* const event_data,
-                  UNUSED void* const priv) {
-    amxd_object_t* led_instance = NULL;
-    led_instance_t* priv_data = NULL;
-    cycle_element_t* current_element = NULL;
+void _led_capped(UNUSED const char* const event_name,
+                 const amxc_var_t* const event_data,
+                 UNUSED void* const priv) {
+    amxc_var_t* capped_brightness_var = GETP_ARG(event_data, "parameters.0");
+    amxd_trans_t trans;
+    uint32_t capped_brightness = 0;
 
-    amxd_object_for_each(instance, it, get_object(LED_TR181_PATH)) {
-        led_instance = amxc_llist_it_get_data(it, amxd_object_t, it);
-        priv_data = (led_instance_t*) led_instance->priv;
-        if(priv_data != NULL) {
-            priv_data->suspend = !priv_data->suspend;
-            if(priv_data->current_element != NULL) {
-                current_element = amxc_llist_it_get_data(priv_data->current_element, cycle_element_t, ll_it);
-                led_set_color(priv_data, current_element->color);
-            }
+    amxd_trans_init(&trans);
+
+    when_null_trace(capped_brightness_var, exit, ERROR, "Cannot get global brightness parameters");
+
+    capped_brightness = GET_UINT32(capped_brightness_var, "to");
+
+    amxd_object_for_each(instance, led_it, amxd_dm_findf(get_dm(), "LEDs.LED.")) {
+        amxd_object_t* led_instance = amxc_container_of(led_it, amxd_object_t, it);
+        led_instance_t* info = (led_instance_t*) led_instance->priv;
+        if(info == NULL) {
+            continue;
+        } else {
+            info->cap = capped_brightness;
+            when_null(info->current_element, exit);
+            led_set_element(info, amxc_llist_it_get_data(info->current_element, cycle_element_t, ll_it));
         }
     }
+exit:
+    amxd_trans_clean(&trans);
+    return;
 }

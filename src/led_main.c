@@ -151,7 +151,6 @@ int led_deinit_all(void) {
 static int take_led(amxd_object_t* uled_instance) {
     int retval = 1;
     led_instance_t* uled_info = NULL;
-
     when_failed(led_init(uled_instance), exit);
     uled_info = uled_instance->priv;
     when_null(uled_info, exit);
@@ -195,11 +194,10 @@ static void update_device_max_brightness(led_device_t* uled_device_info, amxd_ob
     current_val = amxd_object_get_int32_t(ref_led_instance, "MaxBrightness", &status);
     when_failed_trace(status, exit, ERROR, "Failed to get MaxBrightness");
 
-    if(current_val < 0) {
+    if(current_val <= 0) {
         amxd_trans_t trans;
 
         amxd_trans_init(&trans);
-
         amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
         amxd_trans_select_object(&trans, ref_led_instance);
         amxd_trans_set_value(int32_t, &trans, "MaxBrightness", uled_device_info->max_brightness);
@@ -292,11 +290,23 @@ exit:
 int led_init(amxd_object_t* led_instance) {
     led_instance_t* priv_data = NULL;
     int retval = 1;
+    amxc_string_t cap_bright;
+    amxc_var_t* setting = amxo_parser_get_config(get_parser(), "global_vendor_prefix_");
+    const char* prefix = amxc_var_constcast(cstring_t, setting);
+    amxd_object_t* led_root = get_object("LEDs.");
+    uint32_t cap = 0;
+
+    amxc_string_init(&cap_bright, 0);
+
+    amxc_string_setf(&cap_bright, "%sCappedBrightness", prefix == NULL ? "" : prefix);
+
+    cap = amxd_object_get_value(uint32_t, led_root, amxc_string_get(&cap_bright, 0), NULL);
 
     if(led_instance->priv == NULL) {
         priv_data = calloc(1, sizeof(led_instance_t));
         when_null(priv_data, exit);
         led_instance->priv = priv_data;
+        priv_data->cap = cap;
 
         amxc_llist_new(&priv_data->llist_led_device);
         when_failed(init_uleds(led_instance), exit);
@@ -305,14 +315,12 @@ int led_init(amxd_object_t* led_instance) {
         when_failed(init_cycle_elements(led_instance), exit);
         when_failed(amxp_timer_new(&(priv_data->cycle_timer), element_start_next, led_instance), exit);
         retval = amxp_timer_start(priv_data->cycle_timer, 0);
-
-        priv_data->suspend = false;
     } else {
-        priv_data = (led_instance_t*) led_instance->priv;
-        retval = priv_data->llist_cycle_period == NULL;
+        retval = 0;
     }
 
 exit:
+    amxc_string_clean(&cap_bright);
     return retval;
 }
 
