@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.0.1 - 2025-04-30(12:48:01 +0000)
+
+### Other
+
+- [AppAmor][tr181-led] AppAmor profile should be created for tr181-led
+
 ## Release v1.0.0 - 2025-03-27(11:06:26 +0000)
 
 ### Other
