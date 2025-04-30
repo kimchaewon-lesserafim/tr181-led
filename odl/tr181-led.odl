@@ -1,5 +1,6 @@
 #include "mod_sahtrace.odl";
 #include "global_amxb_timeouts.odl";
+#include "mod_apparmor.odl";
 
 %config {
     name = "tr181-led";
