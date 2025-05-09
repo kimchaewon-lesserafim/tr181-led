@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.0 - 2025-05-09(10:45:21 +0000)
+
+### Other
+
+- - [tr181-led] Add global Brigness
+
 ## Release v1.0.1 - 2025-04-30(12:48:01 +0000)
 
 ### Other

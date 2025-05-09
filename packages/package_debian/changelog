@@ -1,3 +1,9 @@
+tr181-led (1.1.0) unstable; urgency=medium
+
+  * - [tr181-led] Add global Brigness
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 09 May 2025 10:45:22 +0000
+
 tr181-led (1.0.1) unstable; urgency=medium
 
   * [AppAmor][tr181-led] AppAmor profile should be created for tr181-led
