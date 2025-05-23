@@ -1,3 +1,9 @@
+tr181-led (1.1.1) unstable; urgency=medium
+
+  * [Plugin shutdown] Plugins Accessing Already-Stopped Dependencies
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 23 May 2025 16:19:32 +0000
+
 tr181-led (1.1.0) unstable; urgency=medium
 
   * - [tr181-led] Add global Brigness
