@@ -6,11 +6,18 @@
     */
     %persistent object LEDs{
         /**
-        * Switches on or off all LED devices.
+        * Set cap the brightness of all LED's cycle element.
+        * Accepted value are [0;100];
+        * 0 is to turn off all the LEDs
         *
-        * @version 1.0
+        * @version 0.0
         */
-        %protected bool Suspend = false;
+        uint32  BrightnessLimiter {
+            default 100;
+            on action validate call check_range [0, 100];
+            userflags %upc;
+        }
+
         /**
         * Each instance of this object describes an LED on the device.
         *
@@ -119,26 +126,30 @@
             * to bottom (y) as the user looks at the device from the orientation
             * identified in the Location parameter in its typical orientation(e.g., on-end, flat).
             *
-            * @version 1.0
+            * @version 2.11
             */
             %read-only uint32 RelativeXPosition;
+
             /**
             * The relative y position of the LED from left to right (x) and top
             * to bottom (y) as the user looks at the device from the orientation
             * identified in the Location parameter in its typical orientation(e.g., on-end, flat).
             *
-            * @version 1.0
+            * @version 2.11
             */
             %read-only uint32 RelativeYPosition;
+
             /**
-            * The maximum brightness value that can be set for this led,
-            * initialized with the value of max_brightness in the sysfs
+            * The maximum allowed brightness level for the LED.
+            *
+            * This value is determined by the hardware capabilities.
             *
             * @version 2.19
             */
-            %read-only int32 MaxBrightness {
-                default -1;
+            %read-only uint32 MaxBrightness {
+                default 0;
             }
+
             /**
             * Each instance of this object describes the LED characteristics for a portion of the LED cycle period.
             *
@@ -182,53 +193,48 @@
                 * This is a non-functional key and its value MUST NOT change once it's been assigned by the
                 * Controller or set internally by the Agent.
                 *
-                * @version 1.0
+                * @version 2.11
                 */
                 %unique %key string Alias {
                     on action validate call check_maximum_length 64;
                 }
+
                 /**
                 * Enables or disables this CycleElement instance.
                 *
-                * @version 1.0
+                * @version 2.11
                 */
                 bool Enable;
+
                 /**
                 * The relative order of this CycleElement in the LED's cycle period.
                 *
                 * If the value isn't assigned by the Controller on creation, the Agent MUST choose
                 * an initial value that doesn't conflict with any existing entries.
                 *
-                * @version 1.0
+                * @version 2.11
                 */
                 uint32 Order {
-                on action validate call check_order_range;
+                    on action validate call check_order_range;
                 }
+
                 /**
                 * The color being displayed by the LED RGB hexadecimal notation (e.g., FF0088).
                 * Note: If the parameter is set to an unsupported color the CPE MUST NOT infer a different color.
                 *
-                * @version 1.0
+                * @version 2.11
                 */
                 string Color {
                     on action validate call matches_regexp "[0-9A-F]{6}";
                 }
-                /**
-                * The brightness being set to the LEDs in percentage, or -1 if not changed
-                * Note: If MaxBrightness < 0 for a LED, its brightness is not changed
-                *
-                * @version 2.19
-                */
-                int32 Brightness {
-                    on action validate call check_range [-1, 100];
-                    default -1;
-                }
+
                 /**
                 * The duration, in milliseconds, for this element of the cycle period.
                 *
-                * @version 1.0
+                * @version 2.11
                 */
                 uint32 Duration;
+
                 /**
                 * The interval corresponding to this CycleElement instance, in milliseconds,
                 * from the starting from the target illumination characteristics of the previous
@@ -237,10 +243,22 @@
                 * The transition to the target illumination characteristics is uniformly interpolated "perceptually"
                 * over the value of this FadeInterval parameter.
                 *
-                * @version 1.0
+                * @version 2.11
                 */
                 uint32 FadeInterval;
+
+                /**
+                *  	
+                * The desired brightness level for this element of the cycle period, expressed as a percentage, relative to the maximum allowed brightness value specified in MaxBrightness.
+                *
+                * @version 2.19
+                */
+                uint32 Brightness {
+                    on action validate call check_range [0, 100];
+                    default 100;
+                }
             }
+
             %protected object ULED[] {
                 string LEDReference {
                     on action validate call matches_regexp "^$|^(Device\.)?LEDs\.LED\.([^\.]*|\[.*\])\.?$";
@@ -305,6 +323,6 @@
                 ( parameters.CyclePeriodRepetitions.to == 0 ||
                 parameters.Enable.to == 0 )';
 
-    on event "dm:object-changed" call led_suspend
-        filter 'path matches "LEDs\.$" && contains("parameters.Suspend")';
+    on event "dm:object-changed" call led_limit
+        filter 'path matches "LEDs\.$" && contains("parameters.BrightnessLimiter")';
 }
