@@ -130,24 +130,6 @@ static bool led_sysfs_write_uint32(const char* led_name, const char* led_attribu
     return retval;
 }
 
-bool led_validate_trigger(const char* device_name, const char* trigger, const char* parameter, const char* value) {
-    bool retval = false;
-    char path[MAX_LEN_PATH] = {0};
-    struct stat info_param = {0};
-
-    when_null(device_name, exit);
-    when_null(trigger, exit);
-    when_null(parameter, exit);
-
-    when_false(led_sysfs_write(device_name, SYSFS_LED_TRIGGER, trigger), exit);
-    snprintf(path, sizeof(path), "%s/%s/%s", get_default_path(), device_name, parameter);
-    when_failed(stat(path, &info_param), exit);
-    retval = (value == NULL) || (led_sysfs_write(device_name, parameter, value));
-exit:
-    led_sysfs_write(device_name, SYSFS_LED_TRIGGER, LED_DEFAULT_TRIGGER);
-    return retval;
-}
-
 bool led_set_mode(const char* device_name, const char* trigger, const char* mode) {
     bool retval = led_sysfs_write(device_name, SYSFS_LED_TRIGGER, trigger);
     retval &= led_sysfs_write(device_name, SYSFS_LED_MODE, mode);
@@ -155,17 +137,30 @@ bool led_set_mode(const char* device_name, const char* trigger, const char* mode
 }
 
 bool led_set_fade(led_instance_t* led_info, uint32_t fade_ms) {
-    bool retval = false;
+    bool retval = true;
     led_device_t* device_info = NULL;
+    uint32_t current_fade = 0;
+    cycle_element_t* current_element = NULL;
 
-    when_null(led_info, exit);
-    retval = true;
+    when_null_status(led_info, exit, retval = false);
+
+    if(led_info->current_element) {
+        current_element = amxc_llist_it_get_data(led_info->current_element, cycle_element_t, ll_it);
+        current_fade = current_element->fade_interval_ms;
+    }
+    when_true(current_fade == fade_ms, exit);
+
     amxc_llist_for_each(it, led_info->llist_led_device) {
         device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
-        if(device_info->has_fade) {
-            retval &= led_set_mode(device_info->sysfs_name, "timer", "fade");
+        if(device_info->has_fade == false) {
+            continue;
+        }
+        if(fade_ms > 0) {
+            retval &= (device_info->has_fade = led_set_mode(device_info->sysfs_name, "timer", "fade"));
             retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_DELAY_ON, fade_ms / 2);
             retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_DELAY_OFF, fade_ms / 2);
+        } else {
+            retval &= led_sysfs_write(device_info->sysfs_name, SYSFS_LED_TRIGGER, LED_DEFAULT_TRIGGER);
         }
     }
 exit:

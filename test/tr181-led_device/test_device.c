@@ -158,7 +158,13 @@ void test_set_brightness(UNUSED void** state) {
 void test_set_fade(UNUSED void** state) {
     amxd_object_t* led_instance = amxd_dm_findf(&dm, "LEDs.LED.led_front.");
     led_instance_t* led_info = led_instance->priv;
+    cycle_element_t test_celement = {0};
+    led_device_t* device_info = NULL;
+
+    led_info->current_element = &test_celement.ll_it;
+    //case fade 0->n
     led_set_fade(led_info, 1000);
+    test_celement.fade_interval_ms = 1000;
     assert_true(file_content_equals(led_param(orange, trigger), "timer"));
     assert_true(file_content_equals(led_param(orange, mode), "fade"));
     assert_true(file_content_equals(led_param(white, trigger), "timer"));
@@ -167,7 +173,28 @@ void test_set_fade(UNUSED void** state) {
     assert_true(file_content_equals(led_param(orange, delay_off), "500"));
     assert_true(file_content_equals(led_param(white, delay_on), "500"));
     assert_true(file_content_equals(led_param(white, delay_off), "500"));
-
+    //case fade n->0
+    led_set_fade(led_info, 0);
+    test_celement.fade_interval_ms = 0;
+    assert_true(file_content_equals(led_param(orange, trigger), "none"));
+    assert_true(file_content_equals(led_param(white, trigger), "none"));
+    //case fade n->n
+    test_celement.fade_interval_ms = 1000;
+    led_set_fade(led_info, 1000);
+    assert_true(file_content_equals(led_param(orange, trigger), "none"));
+    assert_true(file_content_equals(led_param(white, trigger), "none"));
+    amxc_llist_for_each(it, led_info->llist_led_device) {
+        device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
+        if((device_info != NULL) && (strcmp(device_info->sysfs_name, "led_orange") == 0)) {
+            device_info->has_fade = false;
+        }
+    }
+    //case fade unavailable
+    test_celement.fade_interval_ms = 0;
+    led_set_fade(led_info, 1000);
+    assert_true(file_content_equals(led_param(orange, trigger), "none"));
+    assert_true(file_content_equals(led_param(white, trigger), "timer"));
+    assert_true(file_content_equals(led_param(white, mode), "fade"));
 }
 void test_set_color(UNUSED void** state) {
     amxd_object_t* led_instance = amxd_dm_findf(&dm, "LEDs.LED.led_front.");

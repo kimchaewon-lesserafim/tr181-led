@@ -182,7 +182,7 @@ static led_device_t* get_device_info(const char* device_name, const char* colorh
     uled_device_info->sysfs_name = device_name;
     hex_to_rgb(colorhex, &(uled_device_info->color));
     uled_device_info->max_brightness = led_brightness(device_name, true);
-    uled_device_info->has_fade = led_validate_trigger(device_name, "timer", "mode", "fade");
+    uled_device_info->has_fade = true;
 exit:
     return uled_device_info;
 }
