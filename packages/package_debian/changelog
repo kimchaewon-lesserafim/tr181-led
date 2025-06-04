@@ -1,3 +1,9 @@
+tr181-led (1.1.2) unstable; urgency=medium
+
+  * [AppAmor][tr181-led] AppAmor profile should be created for tr181-led
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 04 Jun 2025 06:57:23 +0000
+
 tr181-led (1.1.1) unstable; urgency=medium
 
   * [Plugin shutdown] Plugins Accessing Already-Stopped Dependencies
