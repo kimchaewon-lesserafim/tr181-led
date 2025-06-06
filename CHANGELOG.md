@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.3 - 2025-06-06(12:43:24 +0000)
+
+### Fixes
+
+- [tr181-led] LED flash during LED fade check at plugin start
+
 ## Release v1.1.2 - 2025-06-04(06:57:22 +0000)
 
 ### Other
