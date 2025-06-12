@@ -1,6 +1,7 @@
 .vscode/*
 output/*
 **/openwrt/*
+**/yocto/*
 **/run_test
 **/core
 odl/tr181-led_caps.odl

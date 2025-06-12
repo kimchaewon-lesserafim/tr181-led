@@ -75,6 +75,9 @@ artifacts:
   destination: "/usr/lib/amx/$(COMPONENT)/modules/mod-led-common.so"
   permissions: "0644"
   version: False
+- source: "odl/defaults.d/*"
+  destination: "/etc/amx/$(COMPONENT)/defaults.d/"
+  permissions: "0644"
 - source: "acl/admin/$(COMPONENT).json"
   destination: "$(ACLDIR)/admin/$(COMPONENT).json"
   permissions: "0660"

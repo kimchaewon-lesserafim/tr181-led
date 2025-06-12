@@ -190,19 +190,18 @@ exit:
 
 static void update_device_max_brightness(led_device_t* uled_device_info, amxd_object_t* ref_led_instance) {
     amxd_status_t status = amxd_status_unknown_error;
-    int32_t current_val = -1;
+    uint32_t current_val = -1;
 
-    current_val = amxd_object_get_int32_t(ref_led_instance, "MaxBrightness", &status);
+    current_val = amxd_object_get_uint32_t(ref_led_instance, "MaxBrightness", &status);
     when_failed_trace(status, exit, ERROR, "Failed to get MaxBrightness");
 
-    if(current_val < 0) {
+    if(current_val <= 0) {
         amxd_trans_t trans;
 
         amxd_trans_init(&trans);
-
         amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
         amxd_trans_select_object(&trans, ref_led_instance);
-        amxd_trans_set_value(int32_t, &trans, "MaxBrightness", uled_device_info->max_brightness);
+        amxd_trans_set_value(uint32_t, &trans, "MaxBrightness", uled_device_info->max_brightness);
         if(amxd_trans_apply(&trans, get_dm()) != amxd_status_ok) {
             SAH_TRACEZ_ERROR(ME, "Failed to update MaxBrightness");
         }
@@ -292,11 +291,17 @@ exit:
 int led_init(amxd_object_t* led_instance) {
     led_instance_t* priv_data = NULL;
     int retval = 1;
+    amxd_object_t* led_root = get_object("LEDs.");
+    uint32_t limit = 0;
+
+
+    limit = amxd_object_get_value(uint32_t, led_root, "BrightnessLimiter", NULL);
 
     if(led_instance->priv == NULL) {
         priv_data = calloc(1, sizeof(led_instance_t));
         when_null(priv_data, exit);
         led_instance->priv = priv_data;
+        priv_data->limit = limit;
 
         amxc_llist_new(&priv_data->llist_led_device);
         when_failed(init_uleds(led_instance), exit);
@@ -305,11 +310,8 @@ int led_init(amxd_object_t* led_instance) {
         when_failed(init_cycle_elements(led_instance), exit);
         when_failed(amxp_timer_new(&(priv_data->cycle_timer), element_start_next, led_instance), exit);
         retval = amxp_timer_start(priv_data->cycle_timer, 0);
-
-        priv_data->suspend = false;
     } else {
-        priv_data = (led_instance_t*) led_instance->priv;
-        retval = priv_data->llist_cycle_period == NULL;
+        retval = 0;
     }
 
 exit:
@@ -318,6 +320,7 @@ exit:
 
 int led_init_all(void) {
     int retval = 0;
+
 
     SAH_TRACEZ_INFO(ME, "Initializing LED devices and loading extension module");
 

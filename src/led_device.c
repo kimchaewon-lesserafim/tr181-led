@@ -248,7 +248,7 @@ bool led_set_color(led_instance_t* led_info, rgb_t color_info) {
     when_null(led_info, exit);
     retval = true;
 
-    if((led_info->suspend == true) || same_color(color_off, color_info)) {
+    if((led_info->limit == 0) || (same_color(color_off, color_info))) {
         amxc_llist_for_each(it, led_info->llist_led_device) {
             device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
             retval &= led_sysfs_write_uint32(device_info->sysfs_name, SYSFS_LED_BRIGHTNESS, 0);
@@ -271,7 +271,7 @@ static bool led_is_brightness_applied(led_instance_t* led_info) {
     if(amxc_llist_size(led_info->llist_led_device) > 1) {
         amxc_llist_it_t* first = amxc_llist_get_first(led_info->llist_led_device);
         device_info = amxc_llist_it_get_data(first, led_device_t, ll_it);
-        int32_t ref_val = device_info->max_brightness;
+        uint32_t ref_val = device_info->max_brightness;
 
         amxc_llist_for_each(it, led_info->llist_led_device) {
             device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
@@ -293,13 +293,14 @@ static void fill_led_info(amxc_var_t* data, amxc_llist_t* llist_led_device) {
         amxc_var_set_type(&led_data, AMXC_VAR_ID_HTABLE);
         led_device_t* device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
         amxc_var_add_key(cstring_t, &led_data, "sysfs_name", device_info->sysfs_name);
-        amxc_var_add_key(int32_t, &led_data, "max_brightness", device_info->max_brightness);
+        amxc_var_add_key(uint32_t, &led_data, "max_brightness", device_info->max_brightness);
         amxc_var_add(amxc_htable_t, llist_dev, amxc_var_constcast(amxc_htable_t, &led_data));
+        amxc_var_log(&led_data);
         amxc_var_clean(&led_data);
     }
 }
 
-bool led_set_brightness(led_instance_t* led_info, int32_t brightness_info, bool force) {
+bool led_set_brightness(led_instance_t* led_info, uint32_t brightness_info, bool force) {
     bool retval = false;
     amxo_parser_t* parser = get_parser();
     const char* const so_name = GETP_CHAR(&parser->config, "so-name");
@@ -307,8 +308,7 @@ bool led_set_brightness(led_instance_t* led_info, int32_t brightness_info, bool 
 
     when_null(led_info, exit);
     retval = true;
-    if((force == false) &&
-       ((brightness_info < 0) || (led_is_brightness_applied(led_info) == false))) {
+    if((force == false) && (led_is_brightness_applied(led_info) == false)) {
         goto exit;
     } else {
         amxc_var_t data;
@@ -322,11 +322,9 @@ bool led_set_brightness(led_instance_t* led_info, int32_t brightness_info, bool 
         amxc_var_set_type(&data, AMXC_VAR_ID_HTABLE);
         amxc_string_setf(&sysfs_path, "%s", get_default_path());
         amxc_var_add_key(cstring_t, &data, "sysfs_path", amxc_string_get(&sysfs_path, 0));
-        amxc_var_add_key(int32_t, &data, "brightness_info", brightness_info);
+        amxc_var_add_key(uint32_t, &data, "brightness_info", brightness_info > led_info->limit ? led_info->limit : brightness_info);
         amxc_var_add_key(bool, &data, "force", force);
-        amxc_var_add_key(bool, &data, "led_suspend", led_info->suspend);
         fill_led_info(&data, led_info->llist_led_device);
-
         when_failed_trace(amxm_execute_function(so_name, mod_name, "led-set-brightness", &data, &ret) != 0, skip, ERROR, "Call to led_set_brightness failed");
 
         retval = amxc_var_constcast(bool, &ret);
