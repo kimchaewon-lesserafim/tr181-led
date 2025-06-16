@@ -109,6 +109,21 @@ void _led_app_start(UNUSED const char* const sig_name,
     led_init_all();
 }
 
+static void cycle_element_remove(led_instance_t* led_instance, amxc_llist_it_t* cycle_element_it) {
+    when_null(led_instance, exit);
+
+    if(cycle_element_it == led_instance->current_element) {
+        amxp_timer_stop(led_instance->cycle_timer);
+        led_instance->current_element = NULL;
+        amxp_timer_start(led_instance->cycle_timer, 0);
+    }
+    if(cycle_element_it != NULL) {
+        element_clean(cycle_element_it);
+    }
+exit:
+    return;
+}
+
 static void cycle_element_change_brightness(cycle_element_t* celem_info, amxc_var_t* var, const amxc_var_t* const event_data) {
     uint32_t new_brightness = GET_UINT32(var, "to");
 
@@ -183,6 +198,15 @@ void _cycle_element_added(UNUSED const char* const event_name,
     cycle_element_t* celem_info = NULL;
     led_instance_t* info_led = (led_instance_t*) led_instance->priv;
 
+    when_null(celement_instance, exit);
+
+    if(celement_instance->priv != NULL) {
+        cycle_element_t* previous_celem_info = (cycle_element_t*) celement_instance->priv;
+        cycle_element_remove(info_led, &previous_celem_info->ll_it);
+        celement_instance->priv = NULL;
+        SAH_TRACEZ_WARNING(ME, "Added an already existing cycle element, the old one is dropped");
+    }
+
     if((info_led != NULL) && (info_led->llist_cycle_period != NULL)) {
         celem_info = (cycle_element_t*) calloc(1, sizeof(cycle_element_t));
         element_init_info(celem_info, celement_instance);
@@ -196,6 +220,9 @@ void _cycle_element_added(UNUSED const char* const event_name,
             amxp_timer_start(info_led->cycle_timer, 0);
         }
     }
+
+exit:
+    return;
 }
 
 void _cycle_element_removed(UNUSED const char* const event_name,
@@ -207,14 +234,8 @@ void _cycle_element_removed(UNUSED const char* const event_name,
 
     amxc_var_t* params = GET_ARG(event_data, "parameters");
     amxc_llist_it_t* element_it = amxc_llist_get_at(led_info->llist_cycle_period, GET_UINT32(params, "Order") - 1);
-    if(element_it == led_info->current_element) {
-        amxp_timer_stop(led_info->cycle_timer);
-        led_info->current_element = NULL;
-        amxp_timer_start(led_info->cycle_timer, 0);
-    }
-    if(element_it != NULL) {
-        element_clean(element_it);
-    }
+
+    cycle_element_remove(led_info, element_it);
 }
 
 void _led_capped(UNUSED const char* const event_name,
