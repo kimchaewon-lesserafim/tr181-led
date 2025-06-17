@@ -279,6 +279,7 @@ static int init_cycle_elements(amxd_object_t* led_instance) {
                              amxd_object_get_uint32_t(celement_instance, "Order", NULL) - 1,
                              &celem_info->ll_it)) {
             element_clean(&celem_info->ll_it);
+            celement_instance->priv = NULL;
             goto exit;
         }
     }
