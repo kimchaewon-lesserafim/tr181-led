@@ -315,7 +315,7 @@ void test_cycle_addition(UNUSED void** state) {
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "LEDs.LED.1.CycleElement.");
     amxd_trans_add_inst(&trans, 0, "cycle_new_em");
-    amxd_trans_set_value(uint32_t, &trans, "Order", 3);
+    amxd_trans_set_value(uint32_t, &trans, "Order", 1);
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     handle_events();
     cycle_info = amxc_llist_it_get_data(led_info->llist_cycle_period->tail, cycle_element_t, ll_it);
