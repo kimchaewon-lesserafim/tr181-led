@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.4 - 2025-06-18(14:44:04 +0000)
+
+### Other
+
+- - tr181-led may have spurious led cycle instances
+
 ## Release v1.1.3 - 2025-06-06(12:43:24 +0000)
 
 ### Fixes
