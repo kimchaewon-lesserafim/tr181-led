@@ -109,6 +109,7 @@ int test_setup(UNUSED void** state) {
     amxo_resolver_ftab_add(&parser, "cycle_element_changed", AMXO_FUNC(_cycle_element_changed));
     amxo_resolver_ftab_add(&parser, "cycle_element_added", AMXO_FUNC(_cycle_element_added));
     amxo_resolver_ftab_add(&parser, "cycle_element_removed", AMXO_FUNC(_cycle_element_removed));
+    amxo_resolver_ftab_add(&parser, "led_capped", AMXO_FUNC(_led_capped));
     amxo_resolver_ftab_add(&parser, "led_start_cycle", AMXO_FUNC(_led_start_cycle));
     amxo_resolver_ftab_add(&parser, "led_stop_cycle", AMXO_FUNC(_led_stop_cycle));
     amxo_resolver_ftab_add(&parser, "led_app_start", AMXO_FUNC(_led_app_start));
@@ -148,10 +149,10 @@ void test_led_device_exists(UNUSED void** state) {
 void test_set_brightness(UNUSED void** state) {
     amxd_object_t* led_instance = amxd_dm_findf(&dm, "LEDs.LED.led_front.");
     led_instance_t* led_info = led_instance->priv;
-    led_set_brightness(led_info, 100, true);
+    led_set_brightness(led_info, 100);
     assert_true(file_content_equals(led_param(orange, brightness), "255"));
     assert_true(file_content_equals(led_param(white, brightness), "255"));
-    led_set_brightness(led_info, 50, false);
+    led_set_brightness(led_info, 50);
     assert_true(file_content_equals(led_param(orange, brightness), "127"));
     assert_true(file_content_equals(led_param(white, brightness), "127"));
 }
@@ -195,6 +196,7 @@ void test_set_fade(UNUSED void** state) {
     assert_true(file_content_equals(led_param(orange, trigger), "none"));
     assert_true(file_content_equals(led_param(white, trigger), "timer"));
     assert_true(file_content_equals(led_param(white, mode), "fade"));
+    led_info->current_element = NULL;
 }
 void test_set_color(UNUSED void** state) {
     amxd_object_t* led_instance = amxd_dm_findf(&dm, "LEDs.LED.led_front.");
@@ -203,30 +205,63 @@ void test_set_color(UNUSED void** state) {
     rgb_t white_rgb = {255, 255, 255};
     rgb_t off_rgb = {0, 0, 0};
     rgb_t wrong_rgb = {125, 125, 125};
-    led_set_color(led_info, orange_rgb);
+    led_set_color(led_info, orange_rgb, 100);
     assert_false(file_content_equals(led_param(orange, brightness), "0"));
     assert_true(file_content_equals(led_param(orange, brightness), "255"));
-    led_set_color(led_info, white_rgb);
+    led_set_color(led_info, white_rgb, 100);
     assert_true(file_content_equals(led_param(white, brightness), "255"));
     // turn leds off
-    led_set_color(led_info, off_rgb);
+    led_set_color(led_info, off_rgb, 100);
     assert_true(file_content_equals(led_param(white, brightness), "0"));
     assert_true(file_content_equals(led_param(orange, brightness), "0"));
     // unsupported color
-    led_set_color(led_info, wrong_rgb);
+    led_set_color(led_info, wrong_rgb, 100);
     assert_false(file_content_equals(led_param(white, brightness), "125"));
     assert_false(file_content_equals(led_param(orange, brightness), "125"));
 
     amxd_object_t* led_instance_rgb = amxd_dm_findf(&dm, "LEDs.LED.led_back.");
     led_instance_t* led_info_rgb = led_instance_rgb->priv;
-    rgb_t red_rgb = {255, 0, 0};
-    rgb_t green_rgb = {0, 255, 0};
-    rgb_t blue_rgb = {0, 0, 255};
-    led_set_color(led_info_rgb, red_rgb);
-    assert_true(file_content_equals(led_param(red, brightness), "255"));
-    led_set_color(led_info_rgb, green_rgb);
-    assert_true(file_content_equals(led_param(green, brightness), "255"));
-    led_set_color(led_info_rgb, blue_rgb);
-    assert_true(file_content_equals(led_param(blue, brightness), "255"));
+    rgb_t composite_color = {82, 118, 16};
+    led_set_color(led_info_rgb, composite_color, 100);
+    assert_true(file_content_equals(led_param(red, brightness), "82"));
+    assert_true(file_content_equals(led_param(green, brightness), "118"));
+    assert_true(file_content_equals(led_param(blue, brightness), "16"));
+    led_set_color(led_info_rgb, composite_color, 50);
+    assert_true(file_content_equals(led_param(red, brightness), "41"));
+    assert_true(file_content_equals(led_param(green, brightness), "59"));
+    assert_true(file_content_equals(led_param(blue, brightness), "8"));
 }
 
+void test_cap_brightness_change(UNUSED void** state) {
+    amxd_object_t* led_instance_rgb = amxd_dm_findf(&dm, "LEDs.LED.led_back.");
+    led_instance_t* led_info_rgb = led_instance_rgb->priv;
+    amxd_object_t* led_root = amxd_dm_findf(&dm, "LEDs.");
+    assert_non_null(led_instance_rgb);
+
+    amxd_trans_t trans;
+    assert_true(amxd_object_get_int32_t(led_instance_rgb, "CycleElementNumberOfEntries", NULL) == 1);
+    assert_true(amxd_object_get_int32_t(led_root, "CappedBrightness", NULL) == 100);
+    element_start_next(led_info_rgb->cycle_timer, led_instance_rgb);
+    assert_true(file_content_equals(led_param(red, brightness), "23"));
+    assert_true(file_content_equals(led_param(green, brightness), "47"));
+    assert_true(file_content_equals(led_param(blue, brightness), "131"));
+    assert_non_null(led_info_rgb->current_element);
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "LEDs.");
+    amxd_trans_set_value(uint32_t, &trans, "CappedBrightness", 10);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    handle_events();
+    assert_true(file_content_equals(led_param(red, brightness), "2"));
+    assert_true(file_content_equals(led_param(green, brightness), "4"));
+    assert_true(file_content_equals(led_param(blue, brightness), "13"));
+    amxd_trans_clean(&trans);
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "LEDs.");
+    amxd_trans_set_value(uint32_t, &trans, "CappedBrightness", 0);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    handle_events();
+    assert_true(file_content_equals(led_param(red, brightness), "0"));
+    assert_true(file_content_equals(led_param(green, brightness), "0"));
+    assert_true(file_content_equals(led_param(blue, brightness), "0"));
+    amxd_trans_clean(&trans);
+}

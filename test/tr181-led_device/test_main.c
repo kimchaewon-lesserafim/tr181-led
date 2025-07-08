@@ -72,7 +72,8 @@ int main(void) {
         cmocka_unit_test(test_led_device_exists),
         cmocka_unit_test(test_set_brightness),
         cmocka_unit_test(test_set_fade),
-        cmocka_unit_test(test_set_color)
+        cmocka_unit_test(test_set_color),
+        cmocka_unit_test(test_cap_brightness_change)
     };
     return cmocka_run_group_tests(tests, test_setup, test_teardown);
 }

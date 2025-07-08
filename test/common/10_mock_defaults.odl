@@ -74,39 +74,54 @@
             parameter Color = "FFA600";
             parameter Duration = 9000;
             parameter FadeInterval = 0;
+            parameter Order = 1;
         }
         instance add("blink_down") {
             parameter Enable = false;
             parameter Color = "FFFFFF";
             parameter Duration = 2000;
             parameter FadeInterval = 0;
+            parameter Order = 2;
         }
         instance add("blink_up_quick") {
             parameter Enable = false;
             parameter Color = "FFA600";
             parameter Duration = 2000;
             parameter FadeInterval = 0;
+            parameter Order = 3;
         }
         instance add("blink_down_quick") {
             parameter Enable = false;
             parameter Color = "FFFFFF";
             parameter Duration = 2000;
             parameter FadeInterval = 0;
+            parameter Order = 4;
         }
         instance add("blink_up_quick2") {
             parameter Enable = false;
             parameter Color = "FFA600";
             parameter Duration = 2000;
             parameter FadeInterval = 0;
+            parameter Order = 5;
         }
         instance add("blink_down_quick2") {
             parameter Enable = false;
             parameter Color = "FFFFFF";
             parameter Duration = 2000;
             parameter FadeInterval = 0;
+            parameter Order = 6;
         }
     } 
-
+    object LEDs.LED.led_back.CycleElement {
+        instance add("solid_back") {
+            parameter Enable = true;
+            parameter Brightness = 100;
+            parameter Color = "172F83";
+            parameter Duration = 0;
+            parameter FadeInterval = 0;
+            parameter Order = 1;
+        }
+    }
     object LEDs.LED.led_front.ULED {
         instance add(){
             parameter LEDReference="LEDs.LED.led_orange_orange";

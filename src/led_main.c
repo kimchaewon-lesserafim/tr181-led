@@ -128,7 +128,7 @@ static int deinit_led(amxd_object_t* led_instance) {
     led_info = led_instance->priv;
     if(led_info != NULL) {
         amxp_timer_delete(&led_info->cycle_timer);
-        led_set_brightness(led_info, 0, true);
+        led_set_brightness(led_info, 0);
         amxc_llist_delete(&led_info->llist_led_device, led_device_clean);
         amxc_llist_delete(&led_info->llist_cycle_period, element_clean);
         free(led_info);
@@ -169,6 +169,20 @@ static amxc_llist_t* get_devices_led(amxd_object_t* led_instance) {
         return uled_info->llist_led_device;
     }
     return NULL;
+}
+
+static bool led_supports_rgb(led_instance_t* led_info) {
+    led_device_t* device_info = NULL;
+    rgb_t rgb_mask = {0, 0, 0};
+    amxc_llist_for_each(it, led_info->llist_led_device) {
+        device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
+        if(is_primary_color(device_info->color)) {
+            rgb_mask.red |= device_info->color.red;
+            rgb_mask.green |= device_info->color.green;
+            rgb_mask.blue |= device_info->color.blue;
+        }
+    }
+    return ((rgb_mask.red & rgb_mask.green & rgb_mask.blue) == UINT8_MAX);
 }
 
 static led_device_t* get_device_info(const char* device_name, const char* colorhex) {
@@ -307,17 +321,18 @@ int led_init(amxd_object_t* led_instance) {
         priv_data = calloc(1, sizeof(led_instance_t));
         when_null(priv_data, exit);
         led_instance->priv = priv_data;
-        priv_data->cap = cap;
+        priv_data->cap_brightness = cap;
 
         amxc_llist_new(&priv_data->llist_led_device);
         when_failed(init_uleds(led_instance), exit);
-
+        priv_data->rgb_supported = led_supports_rgb(priv_data);
         amxc_llist_new(&priv_data->llist_cycle_period);
         when_failed(init_cycle_elements(led_instance), exit);
         when_failed(amxp_timer_new(&(priv_data->cycle_timer), element_start_next, led_instance), exit);
         retval = amxp_timer_start(priv_data->cycle_timer, 0);
     } else {
-        retval = 0;
+        priv_data = (led_instance_t*) led_instance->priv;
+        retval = priv_data->llist_cycle_period == NULL;
     }
 
 exit:

@@ -107,6 +107,11 @@ extern "C"
 #define same_color(x, y) ((x.blue) == (y.blue) && (x.red) == (y.red) && (x.green) == (y.green))
 #endif
 
+#ifndef is_primary_color
+#define is_primary_color(x) (((x.red) == UINT8_MAX || (x.green) == UINT8_MAX || (x.blue) == UINT8_MAX ) \
+                             && (x.red + x.green + x.blue == UINT8_MAX))
+#endif
+
 #ifndef fail_when_null
 #define fail_when_null(x) if((x) == NULL) {  return 1; }
 #endif
@@ -129,7 +134,8 @@ typedef struct {
     amxc_llist_t* llist_cycle_period;
     amxc_llist_it_t* current_element;
     bool controlled;
-    uint32_t cap;
+    uint32_t cap_brightness;
+    bool rgb_supported;
 } led_instance_t;
 
 typedef struct {
@@ -160,9 +166,9 @@ uint32_t led_brightness(const char* device_name, bool max);
 bool led_device_exists(const char* device_name);
 int led_init(amxd_object_t* led_instance);
 bool led_set_element(led_instance_t* led_info, cycle_element_t* cycle_info);
-bool led_set_brightness(led_instance_t* led_info, uint32_t brightness, bool force);
+bool led_set_brightness(led_instance_t* led_info, uint32_t brightness);
 bool led_set_fade(led_instance_t* led_info, uint32_t fade_ms);
-bool led_set_color(led_instance_t* led_info, rgb_t color_info);
+bool led_set_color(led_instance_t* led_info, rgb_t color_info, uint32_t brightness);
 bool led_set_mode(const char* device_name, const char* trigger, const char* mode);
 //Cleaning used memory
 int led_deinit_all(void);

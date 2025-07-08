@@ -156,19 +156,17 @@ static bool mod_led_sysfs_write_uint32(const char* led_name, const char* led_att
     return mod_led_sysfs_write(led_name, led_attribute_name, buff, sysfs_path);
 }
 
-static bool mod_led_set_brightness(int32_t brightness_info,
-                                   bool force,
+static bool mod_led_set_brightness(uint32_t brightness_info,
                                    amxc_var_t* led_device,
                                    const char* sysfs_path) {
     bool retval = false;
     amxc_var_for_each(device_ht, led_device) {
         int32_t max_brightness = GET_INT32(device_ht, "max_brightness");
         const char* sysfs_name = GET_CHAR(device_ht, "sysfs_name");
-        int32_t brightness_val = 0;
+        uint32_t brightness_val = 0;
 
-        if((max_brightness >= 0) && ((force == true) || (mod_led_brightness(sysfs_name, true, sysfs_path) > 0))) {
-            // led_apply_colors sets brightness to either 0 or max_brightness, so the brightness is computed from max_brightness
-            brightness_val = (int32_t) floor(((double) brightness_info / 100) * (double) max_brightness);
+        if(max_brightness >= 0) {
+            brightness_val = (uint32_t) floor(((double) brightness_info / 100) * (double) max_brightness);
             retval &= mod_led_sysfs_write_uint32(sysfs_name, SYSFS_LED_BRIGHTNESS, brightness_val, sysfs_path);
         }
     }
@@ -181,18 +179,16 @@ static int call_mod_led_set_brightness(UNUSED const char* function_name,
                                        amxc_var_t* ret) {
     int res = -1;
     bool retval = false;
-    int32_t brightness_info = -1;
-    bool force = false;
+    uint32_t brightness_info = 0;
     amxc_var_t* led_device = NULL;
     const char* sysfs_path = NULL;
 
     when_false_trace(amxc_var_type_of(args) == AMXC_VAR_ID_HTABLE, exit, ERROR, "Args not an htable");
-    brightness_info = GET_INT32(args, "brightness_info");
-    force = GET_BOOL(args, "force");
+    brightness_info = GET_UINT32(args, "brightness_info");
     led_device = GET_ARG(args, "led_devices");
     sysfs_path = GET_CHAR(args, "sysfs_path");
 
-    retval = mod_led_set_brightness(brightness_info, force, led_device, sysfs_path);
+    retval = mod_led_set_brightness(brightness_info, led_device, sysfs_path);
 
     amxc_var_set(bool, ret, retval);
     res = 0;

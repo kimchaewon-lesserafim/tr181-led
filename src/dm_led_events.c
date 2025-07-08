@@ -99,7 +99,7 @@ void _led_stop_cycle(UNUSED const char* const event_name,
     if(priv_data->cycle_timer != NULL) {
         amxp_timer_stop(priv_data->cycle_timer);
     }
-    led_set_brightness(priv_data, 0, true);
+    led_set_brightness(priv_data, 0);
 }
 
 void _led_app_start(UNUSED const char* const sig_name,
@@ -122,23 +122,6 @@ static void cycle_element_remove(led_instance_t* led_instance, amxc_llist_it_t* 
     }
 exit:
     return;
-}
-
-static void cycle_element_change_brightness(cycle_element_t* celem_info, amxc_var_t* var, const amxc_var_t* const event_data) {
-    uint32_t new_brightness = GET_UINT32(var, "to");
-
-    if(celem_info->brightness != new_brightness) {
-        amxd_object_t* led_instance = amxd_object_get_parent(amxd_object_get_parent(get_object(GET_CHAR(event_data, "path"))));
-        led_instance_t* info_led = (led_instance_t*) led_instance->priv;
-
-        celem_info->brightness = new_brightness;
-        if((info_led == NULL) || (info_led->current_element == NULL)) {
-            return;
-        }
-        if(&celem_info->ll_it == info_led->current_element) {
-            led_set_brightness(info_led, new_brightness, false);
-        }
-    }
 }
 
 void _cycle_element_changed(UNUSED const char* const event_name,
@@ -173,7 +156,7 @@ void _cycle_element_changed(UNUSED const char* const event_name,
     }
     var = GET_ARG(params, "Brightness");
     if(var != NULL) {
-        cycle_element_change_brightness(celem_info, var, event_data);
+        celem_info->brightness = GET_UINT32(var, "to");
     }
     var = GET_ARG(params, "Order");
     if(var != NULL) {
@@ -243,10 +226,7 @@ void _led_capped(UNUSED const char* const event_name,
                  const amxc_var_t* const event_data,
                  UNUSED void* const priv) {
     amxc_var_t* capped_brightness_var = GETP_ARG(event_data, "parameters.0");
-    amxd_trans_t trans;
     uint32_t capped_brightness = 0;
-
-    amxd_trans_init(&trans);
 
     when_null_trace(capped_brightness_var, exit, ERROR, "Cannot get global brightness parameters");
 
@@ -257,13 +237,12 @@ void _led_capped(UNUSED const char* const event_name,
         led_instance_t* info = (led_instance_t*) led_instance->priv;
         if(info == NULL) {
             continue;
-        } else {
-            info->cap = capped_brightness;
-            when_null(info->current_element, exit);
+        }
+        info->cap_brightness = capped_brightness;
+        if(info->current_element != NULL) {
             led_set_element(info, amxc_llist_it_get_data(info->current_element, cycle_element_t, ll_it));
         }
     }
 exit:
-    amxd_trans_clean(&trans);
     return;
 }

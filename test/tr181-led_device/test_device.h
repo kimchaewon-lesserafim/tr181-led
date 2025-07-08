@@ -70,6 +70,7 @@ void test_led_device_exists(void** state);
 void test_set_brightness(void** state);
 void test_set_fade(void** state);
 void test_set_color(void** state);
+void test_cap_brightness_change(void** state);
 
 #endif
 
