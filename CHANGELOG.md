@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.1.5 - 2025-07-10(12:57:05 +0000)
+
+### Other
+
+- - [tr181-led] CycleElementReference must not be
+
 ## Release v1.1.4 - 2025-06-18(14:44:04 +0000)
 
 ### Other
