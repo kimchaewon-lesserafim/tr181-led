@@ -69,7 +69,7 @@
             %persistent bool Enable = true{
                 userflags %usersetting;
             }
-        
+
             /**
             * The internal name used to identify this LED.
             *
@@ -252,7 +252,7 @@
                 uint32 FadeInterval;
 
                 /**
-                *  	
+                *
                 * The desired brightness level for this element of the cycle period, expressed as a percentage, relative to the maximum allowed brightness value specified in MaxBrightness.
                 *
                 * @version 2.19
@@ -292,7 +292,7 @@
                 *
                 * @version 2.11
                 */
-                string CycleElementReference= "" {
+                volatile string CycleElementReference= "" {
                     on action validate call matches_regexp "^$|^(Device\.)?LEDs\.LED\.([^\.]*|\[.*\])\.CycleElement\.([^\.]*|\[.*\])\.?$";
                     on action validate call check_is_object_ref {"'Device.LEDs.'" = "LEDs."};
                     on action write call set_object_ref;
