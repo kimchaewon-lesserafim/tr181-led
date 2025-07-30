@@ -184,6 +184,13 @@ static bool led_set_uled_brightness(led_instance_t* led_info, rgb_t color_info, 
     return retval;
 }
 
+static inline bool led_supports_color(led_instance_t* led_info, rgb_t color_info) {
+    rgb_t color_masked = {color_info.red & led_info->rgb_mask.red,
+        color_info.green & led_info->rgb_mask.green,
+        color_info.blue & led_info->rgb_mask.blue};
+    return same_color(color_info, color_masked);
+}
+
 bool led_set_color(led_instance_t* led_info, rgb_t color_info, uint32_t brightness) {
     bool retval = false;
     rgb_t color_val = {UINT8_MAX, 0, 0};
@@ -195,7 +202,7 @@ bool led_set_color(led_instance_t* led_info, rgb_t color_info, uint32_t brightne
     }
 
     retval = led_set_uled_brightness(led_info, color_info, brightness, true);
-    when_true(retval || !led_info->rgb_supported, exit);
+    when_true(retval || !led_supports_color(led_info, color_info), exit);
 
     retval = led_set_uled_brightness(led_info, color_val, (brightness * color_info.red) / 255.0, false);
     color_val.red = 0;

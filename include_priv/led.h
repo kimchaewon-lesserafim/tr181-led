@@ -135,7 +135,7 @@ typedef struct {
     amxc_llist_it_t* current_element;
     bool controlled;
     uint32_t cap_brightness;
-    bool rgb_supported;
+    rgb_t rgb_mask;
 } led_instance_t;
 
 typedef struct {

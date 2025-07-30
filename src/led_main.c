@@ -171,18 +171,16 @@ static amxc_llist_t* get_devices_led(amxd_object_t* led_instance) {
     return NULL;
 }
 
-static bool led_supports_rgb(led_instance_t* led_info) {
+static void led_check_rgb(led_instance_t* led_info) {
     led_device_t* device_info = NULL;
-    rgb_t rgb_mask = {0, 0, 0};
     amxc_llist_for_each(it, led_info->llist_led_device) {
         device_info = amxc_llist_it_get_data(it, led_device_t, ll_it);
         if(is_primary_color(device_info->color)) {
-            rgb_mask.red |= device_info->color.red;
-            rgb_mask.green |= device_info->color.green;
-            rgb_mask.blue |= device_info->color.blue;
+            led_info->rgb_mask.red |= device_info->color.red;
+            led_info->rgb_mask.green |= device_info->color.green;
+            led_info->rgb_mask.blue |= device_info->color.blue;
         }
     }
-    return ((rgb_mask.red & rgb_mask.green & rgb_mask.blue) == UINT8_MAX);
 }
 
 static led_device_t* get_device_info(const char* device_name, const char* colorhex) {
@@ -325,7 +323,7 @@ int led_init(amxd_object_t* led_instance) {
 
         amxc_llist_new(&priv_data->llist_led_device);
         when_failed(init_uleds(led_instance), exit);
-        priv_data->rgb_supported = led_supports_rgb(priv_data);
+        led_check_rgb(priv_data);
         amxc_llist_new(&priv_data->llist_cycle_period);
         when_failed(init_cycle_elements(led_instance), exit);
         when_failed(amxp_timer_new(&(priv_data->cycle_timer), element_start_next, led_instance), exit);
