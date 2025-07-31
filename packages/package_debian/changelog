@@ -1,3 +1,9 @@
+tr181-led (1.2.1) unstable; urgency=medium
+
+  * [tr181-led] the led EXP is always off
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 31 Jul 2025 10:42:47 +0000
+
 tr181-led (1.2.0) unstable; urgency=medium
 
   * [tr181-led] Change color brightness application

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.2.1 - 2025-07-31(10:42:47 +0000)
+
+### Other
+
+- [tr181-led] the led EXP is always off
+
 ## Release v1.2.0 - 2025-07-15(15:17:28 +0000)
 
 ### Other
